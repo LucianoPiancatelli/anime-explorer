@@ -1,10 +1,9 @@
-import { useId, useMemo, useRef } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import LibraryControl from '../components/LibraryControl.jsx'
 import { useLibrary } from '../hooks/useLibrary.js'
 import { useAnnounce } from '../layouts/RootLayout.jsx'
 import {
-  LIKED_MIN_SCORE,
   LIST_TABS,
   countByTab,
   filterEntries,
@@ -25,12 +24,7 @@ function tabLabel(tab, type) {
   return statusLabel(tab, type)
 }
 
-// Whether an entry still belongs to the current tab after an edit.
-function belongsToTab(tab, { status, score }) {
-  if (tab === 'ALL') return true
-  if (tab === 'LIKED') return score !== null && score >= LIKED_MIN_SCORE
-  return status === tab
-}
+const idsFor = (library, tab, type) => filterEntries(library, { tab, type }).map((entry) => entry.id)
 
 export default function MyListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -40,7 +34,18 @@ export default function MyListPage() {
   const headingRef = useRef(null)
   const typeId = useId()
 
-  const entries = filterEntries(library, { tab, type })
+  // Which rows are shown, and in what order, is fixed while the person stays on a tab.
+  // Otherwise each edit (each arrow key on a select, on Windows) would move or hide the
+  // row being edited, taking keyboard focus with it. Choosing a tab or type refreshes it.
+  const viewKey = `${tab}|${type}`
+  const [view, setView] = useState(() => ({ key: viewKey, ids: idsFor(library, tab, type) }))
+  let visibleIds = view.ids
+  if (view.key !== viewKey) {
+    visibleIds = idsFor(library, tab, type)
+    setView({ key: viewKey, ids: visibleIds })
+  }
+
+  const entries = visibleIds.map((id) => library[id]).filter(Boolean)
   const counts = countByTab(library, type)
   const isEmpty = Object.keys(library).length === 0
 
@@ -58,21 +63,16 @@ export default function MyListPage() {
     )
   }
 
-  // When the edited row leaves the list, focus would be lost with it: move it to the heading.
-  function keepFocus(stillVisible) {
-    if (!stillVisible) headingRef.current?.focus()
-  }
-
   function handleSave(entry, values) {
     saveEntry(entry, values)
     announce(`${entry.title}: guardado`)
-    keepFocus(belongsToTab(tab, values))
   }
 
+  // The removed row disappears with the focused button: move focus to the heading.
   function handleRemove(entry) {
     deleteEntry(entry.id)
     announce(`${entry.title}: quitado de Mi lista`)
-    keepFocus(false)
+    headingRef.current?.focus()
   }
 
   return (

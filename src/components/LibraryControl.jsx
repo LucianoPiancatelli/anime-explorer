@@ -13,10 +13,11 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
   const id = useId()
   const suffix = titleForLabels ? ` de ${titleForLabels}` : ''
 
+  // Removing is only done with the button: on Windows an arrow key on the select
+  // already counts as a choice, and passing over "Sin agregar" must not delete anything.
   function handleStatus(event) {
     const status = event.target.value
-    if (!status) onRemove()
-    else onSave({ status, score: entry?.score ?? null })
+    if (status) onSave({ status, score: entry?.score ?? null })
   }
 
   function handleScore(event) {
@@ -31,7 +32,7 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
           Estado<span className="sr-only">{suffix}</span>
         </label>
         <select id={`${id}-status`} value={entry?.status ?? ''} onChange={handleStatus} className={fieldClass}>
-          <option value="">Sin agregar</option>
+          {!entry && <option value="">Sin agregar</option>}
           {STATUSES.map((status) => (
             <option key={status} value={status}>
               {statusLabel(status, type)}

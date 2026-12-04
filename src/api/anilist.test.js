@@ -135,6 +135,20 @@ describe('anilistRequest', () => {
     expect(error.name).toBe('AbortError')
   })
 
+  test('AbortError while reading the body is re-thrown, not turned into an http error', async () => {
+    fetchMock.mockResolvedValue({
+      status: 200,
+      ok: true,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: () => Promise.reject(new DOMException('aborted', 'AbortError')),
+    })
+
+    const error = await catchError(anilistRequest(QUERY, {}))
+
+    expect(error).not.toBeInstanceOf(AniListError)
+    expect(error.name).toBe('AbortError')
+  })
+
   test('passes the signal to fetch', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: {} }))
     const controller = new AbortController()

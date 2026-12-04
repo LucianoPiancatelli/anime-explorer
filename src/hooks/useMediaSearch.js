@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchSearchPages, peekSearchPages } from '../api/search.js'
+
+const FILTER_SETTLE_MS = 350
 
 /**
  * Results for the search in the URL, pages 1..pageCount.
@@ -17,24 +19,42 @@ export function useMediaSearch(filters, pageCount) {
   const [failure, setFailure] = useState(null)
   const [, setLoadedCount] = useState(0)
 
+  const lastRunRef = useRef(null)
+
+  // An error belongs to one search: once the search changes it must not come back later.
+  if (failure && failure.requestKey !== requestKey) setFailure(null)
+
   const cached = peekSearchPages(filters, pageCount)
   // While "Cargar más" loads page N, keep showing pages 1..N-1.
   const previous = !cached && pageCount > 1 ? peekSearchPages(filters, pageCount - 1) : null
 
   useEffect(() => {
     const current = { q, type, genre, format, year }
+    const lastRun = lastRunRef.current
+    lastRunRef.current = { q, pageCount }
     if (peekSearchPages(current, pageCount)) return undefined
 
+    // Text is already debounced and "Cargar más" is one click. A filter change is not:
+    // on Windows each arrow key on a focused <select> is a change, so wait for it to settle.
+    const isFilterChange = lastRun !== null && lastRun.q === q && lastRun.pageCount === pageCount
     const controller = new AbortController()
-    fetchSearchPages(current, pageCount, { signal: controller.signal })
-      .then(() => setLoadedCount((count) => count + 1)) // re-render to read the fresh cache
-      .catch((error) => {
-        // An aborted request was replaced by a newer search: not an error to show.
-        if (error.name === 'AbortError') return
-        setFailure({ requestKey, error })
-      })
+    const timeout = setTimeout(
+      () => {
+        fetchSearchPages(current, pageCount, { signal: controller.signal })
+          .then(() => setLoadedCount((count) => count + 1)) // re-render to read the fresh cache
+          .catch((error) => {
+            // An aborted request was replaced by a newer search: not an error to show.
+            if (error.name === 'AbortError') return
+            setFailure({ requestKey, error })
+          })
+      },
+      isFilterChange ? FILTER_SETTLE_MS : 0,
+    )
 
-    return () => controller.abort()
+    return () => {
+      clearTimeout(timeout)
+      controller.abort()
+    }
     // requestKey covers every field used here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey, attempt])

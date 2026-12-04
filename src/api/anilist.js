@@ -28,7 +28,9 @@ async function readJson(response) {
   if (!response.headers.get('content-type')?.includes('application/json')) return null
   try {
     return await response.json()
-  } catch {
+  } catch (error) {
+    // The request can be aborted while the body is still arriving.
+    if (error.name === 'AbortError') throw error
     return null
   }
 }

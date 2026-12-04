@@ -48,6 +48,8 @@ Como fan quiero dos cosas en un solo lugar:
 
 **Debounce de 400 ms.** La búsqueda se manda cuando dejás de escribir, y solo a partir de 2 caracteres. Escribir "frieren" hace 1 pedido, no 7. Con AniList limitado a 30 pedidos por minuto, esto marca la diferencia (ver más abajo).
 
+**Filtros que esperan un momento antes de consultar.** En Windows, cada flecha sobre un `<select>` con foco cuenta como un cambio. Recorrer los años con el teclado mandaba un pedido por año. Ahora, cuando cambia un filtro, la consulta espera 350 ms: seis cambios rápidos se convierten en un solo pedido. Además, la página de la URL tiene un tope de 10, para que un enlace con `?page=40` no gaste el límite de AniList de una sola vez.
+
 **`AbortController`.** Cada búsqueda nueva cancela la anterior. Así una respuesta vieja que llega tarde no pisa a la nueva. Los pedidos cancelados no se muestran como error.
 
 **Caché en memoria.** Un `Map` a nivel de módulo guarda cada respuesta exitosa, y los errores no se guardan para que se puedan reintentar. Como la caché sobrevive al cambio de pantalla, volver desde un detalle no repite pedidos. Además se lee de forma sincrónica durante el render: así la lista ya está dibujada cuando el router restaura el scroll.
@@ -57,6 +59,10 @@ Como fan quiero dos cosas en un solo lugar:
 **El 429 (demasiados pedidos) sin `Retry-After`.** Probé la API real: el 429 se puede leer desde el navegador, pero la configuración de CORS de AniList esconde `Retry-After`. Sí expone `X-RateLimit-Reset`, así que con eso calculo cuántos segundos faltan. No reintento en automático: el mensaje te dice cuánto esperar y hay un botón "Reintentar".
 
 **El catálogo como funciones puras.** Agregar, editar, quitar, filtrar y leer lo guardado (`src/lib/library.js`) no dependen de React ni del navegador, así que se testean solos. Un único store compartido (`useSyncExternalStore`) conecta esas funciones con `localStorage`. Así las tarjetas, el detalle y Mi lista ven siempre lo mismo, y otras pestañas se sincronizan.
+
+**Cambios hechos en otras pestañas.** Mientras ninguna pantalla mira la lista, el store relee `localStorage` antes de usarla. Si no lo hiciera, guardar desde una copia vieja borraría lo que agregaste en otra pestaña.
+
+**En Mi lista, las filas no se mueven mientras editás.** Qué filas se ven y en qué orden queda fijo hasta que cambiás de pestaña o de tipo. Si no, cada flecha sobre el estado movía o escondía la fila y el foco se perdía. Para quitar un título hay que usar el botón: el estado ya no tiene la opción "Sin agregar", así que pasar por ahí con las flechas no borra nada.
 
 **"Me gustaron" se calcula a partir del puntaje.** No es un dato guardado aparte, así nunca puede contradecir al puntaje.
 

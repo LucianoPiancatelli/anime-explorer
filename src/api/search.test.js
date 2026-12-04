@@ -31,6 +31,11 @@ describe('parseSearchParams', () => {
     expect(parseSearchParams(params('?page=2.5')).page).toBe(1)
   })
 
+  test('caps the page so a shared link cannot fire a burst of requests', () => {
+    expect(parseSearchParams(params('?page=40')).page).toBe(10)
+    expect(parseSearchParams(params('?page=10')).page).toBe(10)
+  })
+
   test('accepts valid values', () => {
     expect(parseSearchParams(params('?q=frieren&type=MANGA&genre=Drama&format=NOVEL&year=2020&page=3'))).toEqual({
       q: 'frieren',

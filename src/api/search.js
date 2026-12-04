@@ -4,6 +4,7 @@ import { SEARCH_QUERY } from './queries.js'
 
 export const MIN_QUERY_LENGTH = 2
 export const PER_PAGE = 24
+export const MAX_PAGE = 10
 const MIN_YEAR = 1940
 
 function parsePositiveInt(value) {
@@ -27,7 +28,8 @@ export function parseSearchParams(params) {
   const maxYear = new Date().getFullYear() + 1
   const validYear = year && year >= MIN_YEAR && year <= maxYear ? year : null
 
-  const page = parsePositiveInt(params.get('page'))
+  // Every page is one request: a hand-edited ?page=40 would spend AniList's limit in one go.
+  const page = Math.min(parsePositiveInt(params.get('page')) ?? 1, MAX_PAGE)
 
   return {
     q: params.get('q')?.trim() ?? '',
