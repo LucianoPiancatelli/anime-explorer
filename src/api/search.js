@@ -1,5 +1,5 @@
 import { EXCLUDED_GENRES, FORMATS_BY_TYPE, MEDIA_TYPES, isAllowedMedia } from '../lib/media.js'
-import { cachedRequest } from './anilist.js'
+import { cachedRequest, peekCache } from './anilist.js'
 import { SEARCH_QUERY } from './queries.js'
 
 export const MIN_QUERY_LENGTH = 2
@@ -62,28 +62,44 @@ export function buildSearchVariables(filters, page) {
   return variables
 }
 
-/**
- * Loads pages 1..pageCount one after the other. Coming Back from a detail
- * page rebuilds the same list from the cache without new requests.
- */
-export async function fetchSearchPages(filters, pageCount, options) {
+function mergePages(pages) {
   const seen = new Set()
   const items = []
-  let hasNextPage = false
 
-  for (let page = 1; page <= pageCount; page += 1) {
-    const data = await cachedRequest(SEARCH_QUERY, buildSearchVariables(filters, page), options)
-    hasNextPage = data.Page.pageInfo.hasNextPage
-
+  for (const data of pages) {
     for (const media of data.Page.media) {
       // Trending order can shift between pages, so the same title may come twice.
       if (seen.has(media.id) || !isAllowedMedia(media)) continue
       seen.add(media.id)
       items.push(media)
     }
-
-    if (!hasNextPage) break
   }
 
-  return { items, hasNextPage }
+  return { items, hasNextPage: pages.at(-1)?.Page.pageInfo.hasNextPage ?? false }
+}
+
+/**
+ * Loads pages 1..pageCount one after the other. Coming Back from a detail
+ * page rebuilds the same list from the cache without new requests.
+ */
+export async function fetchSearchPages(filters, pageCount, options) {
+  const pages = []
+  for (let page = 1; page <= pageCount; page += 1) {
+    const data = await cachedRequest(SEARCH_QUERY, buildSearchVariables(filters, page), options)
+    pages.push(data)
+    if (!data.Page.pageInfo.hasNextPage) break
+  }
+  return mergePages(pages)
+}
+
+/** Same result as fetchSearchPages, but only if every page is already cached; otherwise null. */
+export function peekSearchPages(filters, pageCount) {
+  const pages = []
+  for (let page = 1; page <= pageCount; page += 1) {
+    const data = peekCache(SEARCH_QUERY, buildSearchVariables(filters, page))
+    if (!data) return null
+    pages.push(data)
+    if (!data.Page.pageInfo.hasNextPage) break
+  }
+  return mergePages(pages)
 }

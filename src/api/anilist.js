@@ -73,8 +73,15 @@ export async function anilistRequest(query, variables, { signal } = {}) {
 // Module-level so it survives route changes: going Back rebuilds pages without new requests.
 const cache = new Map()
 
+const cacheKey = (query, variables) => query + JSON.stringify(variables)
+
+/** Synchronous read, so a screen can render cached results in its first paint (scroll restoration needs that). */
+export function peekCache(query, variables) {
+  return cache.get(cacheKey(query, variables))
+}
+
 export async function cachedRequest(query, variables, options) {
-  const key = query + JSON.stringify(variables)
+  const key = cacheKey(query, variables)
   if (cache.has(key)) return cache.get(key)
 
   const data = await anilistRequest(query, variables, options)

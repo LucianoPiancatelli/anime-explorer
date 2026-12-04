@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { AniListError, anilistRequest, cachedRequest, clearCache } from './anilist.js'
+import { AniListError, anilistRequest, cachedRequest, clearCache, peekCache } from './anilist.js'
 
 const QUERY = 'query { Page { media { id } } }'
 
@@ -154,6 +154,15 @@ describe('cachedRequest', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(second).toEqual(first)
+  })
+
+  test('peekCache returns cached data synchronously, undefined when missing', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ data: { Media: { id: 21 } } }))
+
+    expect(peekCache(QUERY, { id: 21 })).toBeUndefined()
+    await cachedRequest(QUERY, { id: 21 })
+
+    expect(peekCache(QUERY, { id: 21 })).toEqual({ Media: { id: 21 } })
   })
 
   test('does not cache failures', async () => {

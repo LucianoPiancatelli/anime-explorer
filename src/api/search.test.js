@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { clearCache } from './anilist.js'
-import { buildSearchVariables, fetchSearchPages, parseSearchParams } from './search.js'
+import { buildSearchVariables, fetchSearchPages, parseSearchParams, peekSearchPages } from './search.js'
 
 const params = (query) => new URLSearchParams(query)
 const CURRENT_YEAR = new Date().getFullYear()
@@ -132,5 +132,18 @@ describe('fetchSearchPages', () => {
     expect(result.hasNextPage).toBe(false)
     const requestedPages = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).variables.page)
     expect(requestedPages).toEqual([1, 2])
+  })
+
+  test('peekSearchPages returns the merged result only when every page is cached', async () => {
+    const filters = { q: '', type: 'ANIME', genre: null, format: null, year: null }
+    fetchMock
+      .mockResolvedValueOnce(page([media(1), media(2)], true))
+      .mockResolvedValueOnce(page([media(3)], true))
+
+    expect(peekSearchPages(filters, 1)).toBeNull()
+    await fetchSearchPages(filters, 2)
+
+    expect(peekSearchPages(filters, 2)).toEqual({ items: [media(1), media(2), media(3)], hasNextPage: true })
+    expect(peekSearchPages(filters, 3)).toBeNull()
   })
 })
