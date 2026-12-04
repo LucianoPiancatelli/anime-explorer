@@ -1,0 +1,87 @@
+// Genres hidden from a public portfolio demo; AniList's isAdult flag alone does not cover Ecchi.
+export const EXCLUDED_GENRES = ['Ecchi', 'Hentai']
+
+export const MEDIA_TYPES = ['ANIME', 'MANGA']
+
+export const FORMATS_BY_TYPE = {
+  ANIME: [
+    { value: 'TV', label: 'Serie' },
+    { value: 'TV_SHORT', label: 'Serie corta' },
+    { value: 'MOVIE', label: 'Película' },
+    { value: 'SPECIAL', label: 'Especial' },
+    { value: 'OVA', label: 'OVA' },
+    { value: 'ONA', label: 'ONA' },
+    { value: 'MUSIC', label: 'Video musical' },
+  ],
+  MANGA: [
+    { value: 'MANGA', label: 'Manga' },
+    { value: 'NOVEL', label: 'Novela ligera' },
+    { value: 'ONE_SHOT', label: 'One shot' },
+  ],
+}
+
+const RELATION_LABELS = {
+  ADAPTATION: 'Adaptación',
+  PREQUEL: 'Precuela',
+  SEQUEL: 'Secuela',
+  PARENT: 'Historia principal',
+  SIDE_STORY: 'Historia paralela',
+  SPIN_OFF: 'Spin-off',
+  ALTERNATIVE: 'Versión alternativa',
+  SUMMARY: 'Resumen',
+  COMPILATION: 'Compilación',
+  CONTAINS: 'Contiene',
+  SOURCE: 'Obra original',
+  CHARACTER: 'Comparte personajes',
+  OTHER: 'Otro',
+}
+
+const MANGA_AUTHOR_ROLES = ['Story & Art', 'Story', 'Original Creator']
+const ANIME_AUTHOR_ROLES = ['Original Creator']
+
+const ENTITIES = { amp: '&', quot: '"', '#039': "'", '#39': "'", lt: '<', gt: '>' }
+
+export function displayTitle(title) {
+  return title?.english || title?.romaji || ''
+}
+
+export function formatLabel(format) {
+  const all = [...FORMATS_BY_TYPE.ANIME, ...FORMATS_BY_TYPE.MANGA]
+  return all.find((option) => option.value === format)?.label ?? format ?? ''
+}
+
+/** Plain text from AniList's description: tags out first, entities decoded last (in one pass). */
+export function stripTags(text) {
+  if (!text) return ''
+  return text
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(amp|quot|#0?39|lt|gt);/g, (_, name) => ENTITIES[name])
+    .trim()
+}
+
+// "Story (ch 1-10)" counts as Story, but "Storyboard" does not.
+const hasRole = (role, roles) => roles.some((wanted) => role === wanted || role?.startsWith(`${wanted} `))
+
+export function getAuthors(media) {
+  const roles = media?.type === 'MANGA' ? MANGA_AUTHOR_ROLES : ANIME_AUTHOR_ROLES
+  const studios = media?.type === 'ANIME' ? (media.studios?.nodes ?? []).map((studio) => studio.name) : []
+  const people = (media?.staff?.edges ?? [])
+    .filter((edge) => hasRole(edge.role, roles))
+    .map((edge) => edge.node?.name?.full)
+
+  return [...new Set([...studios, ...people].filter(Boolean))]
+}
+
+export function relationLabel(relationType) {
+  return RELATION_LABELS[relationType] ?? 'Relacionado'
+}
+
+export function isAllowedMedia(media) {
+  if (!media || media.isAdult) return false
+  return !(media.genres ?? []).some((genre) => EXCLUDED_GENRES.includes(genre))
+}
+
+export function mediaPath(media) {
+  return `/${media.type.toLowerCase()}/${media.id}`
+}

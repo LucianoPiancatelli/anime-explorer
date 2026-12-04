@@ -74,6 +74,19 @@ describe('anilistRequest', () => {
     expect(error.retryAfter).toBeNull()
   })
 
+  test('429 without Retry-After but with X-RateLimit-Reset → seconds until the reset', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-04T12:00:00Z'))
+    const resetAt = Date.parse('2026-12-04T12:00:42Z') / 1000
+    fetchMock.mockResolvedValue(new Response('', { status: 429, headers: { 'x-ratelimit-reset': String(resetAt) } }))
+
+    const error = await catchError(anilistRequest(QUERY, {}))
+    vi.useRealTimers()
+
+    expect(error.kind).toBe('rate-limit')
+    expect(error.retryAfter).toBe(42)
+  })
+
   test('fetch TypeError → network', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
 

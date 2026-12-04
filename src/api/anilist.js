@@ -16,7 +16,12 @@ export class AniListError extends Error {
 
 function parseRetryAfter(response) {
   const seconds = Number.parseInt(response.headers.get('retry-after') ?? '', 10)
-  return Number.isNaN(seconds) ? null : seconds
+  if (!Number.isNaN(seconds)) return seconds
+
+  // AniList's CORS setup hides Retry-After but exposes X-RateLimit-Reset (a Unix timestamp).
+  const resetAt = Number.parseInt(response.headers.get('x-ratelimit-reset') ?? '', 10)
+  if (Number.isNaN(resetAt)) return null
+  return Math.max(1, Math.ceil(resetAt - Date.now() / 1000))
 }
 
 async function readJson(response) {
