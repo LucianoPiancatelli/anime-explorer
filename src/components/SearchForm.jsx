@@ -62,26 +62,26 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
           </div>
         </fieldset>
 
-        {(genres.length > 0 || filters.genre) && (
-          <div>
-            <label htmlFor={`${id}-genre`} className="mb-1 block font-medium">
-              Género
-            </label>
-            <select
-              id={`${id}-genre`}
-              value={filters.genre ?? ''}
-              onChange={(event) => onFilterChange({ genre: event.target.value || null })}
-              className={fieldClass}
-            >
-              <option value="">Todos</option>
-              {(genres.length > 0 ? genres : [filters.genre]).map((genre) => (
-                <option key={genre} value={genre}>
-                  {genre}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        {/* Always rendered (disabled until the list arrives) so the layout does not jump. */}
+        <div>
+          <label htmlFor={`${id}-genre`} className="mb-1 block font-medium">
+            Género
+          </label>
+          <select
+            id={`${id}-genre`}
+            value={filters.genre ?? ''}
+            onChange={(event) => onFilterChange({ genre: event.target.value || null })}
+            disabled={genres.length === 0 && !filters.genre}
+            className={`${fieldClass} disabled:opacity-60`}
+          >
+            <option value="">Todos</option>
+            {(genres.length > 0 ? genres : [filters.genre].filter(Boolean)).map((genre) => (
+              <option key={genre} value={genre}>
+                {genre}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <div>
           <label htmlFor={`${id}-format`} className="mb-1 block font-medium">

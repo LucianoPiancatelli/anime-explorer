@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { statusLabel } from '../lib/library.js'
 import { displayTitle, formatLabel, mediaPath } from '../lib/media.js'
 
-export default function MediaCard({ media, libraryEntry }) {
+export default function MediaCard({ media, libraryEntry, eager = false }) {
   const title = displayTitle(media.title)
   const details = [media.startDate?.year, formatLabel(media.format)].filter(Boolean).join(' · ')
 
@@ -15,7 +15,7 @@ export default function MediaCard({ media, libraryEntry }) {
             alt={title}
             width="230"
             height="345"
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
             className="h-full w-full object-cover transition-transform group-hover:scale-105"
           />
         ) : (

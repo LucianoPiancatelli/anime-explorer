@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { MIN_QUERY_LENGTH, parseSearchParams } from '../api/search.js'
-import MediaGrid from '../components/MediaGrid.jsx'
+import MediaGrid, { MediaGridSkeleton } from '../components/MediaGrid.jsx'
 import SearchForm from '../components/SearchForm.jsx'
 import StatusMessage, { errorMessage } from '../components/StatusMessage.jsx'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
@@ -88,7 +88,12 @@ export default function ExplorePage() {
 
         {items.length > 0 && <MediaGrid items={items} />}
 
-        {status === 'loading' && !isLoadingMore && <StatusMessage kind="loading" />}
+        {status === 'loading' && !isLoadingMore && (
+          <>
+            <p className="sr-only">Cargando…</p>
+            <MediaGridSkeleton />
+          </>
+        )}
         {status === 'success' && items.length === 0 && (
           <StatusMessage kind="empty">No encontramos títulos con esos filtros.</StatusMessage>
         )}
