@@ -98,7 +98,7 @@ export default function MyListPage() {
                   type="button"
                   aria-pressed={tab === option}
                   onClick={() => updateParams({ tab: option })}
-                  className="rounded-full border border-border px-4 py-2 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
+                  className="min-h-11 rounded-full border border-border px-4 py-2 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
                 >
                   {tabLabel(option, type)} <span className="opacity-80">({counts[option]})</span>
                 </button>
@@ -148,7 +148,7 @@ export default function MyListPage() {
                         {entry.title}
                       </Link>
                       <p className="text-sm text-muted">
-                        {[entry.type === 'MANGA' ? 'Manga' : 'Anime', formatLabel(entry.format)]
+                        {[...new Set([entry.type === 'MANGA' ? 'Manga' : 'Anime', formatLabel(entry.format)])]
                           .filter(Boolean)
                           .join(' · ')}
                       </p>

@@ -34,11 +34,16 @@ function Detail({ id, routeType }) {
 
   if (status === 'error') {
     return (
-      <StatusMessage kind="error" error={error} onRetry={retry}>
-        <Link to="/" className="mt-4 block text-accent underline">
-          Volver a Explorar
-        </Link>
-      </StatusMessage>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">
+          {error.kind === 'not-found' ? 'Título no disponible' : 'No pudimos cargar el título'}
+        </h1>
+        <StatusMessage kind="error" error={error} onRetry={retry}>
+          <Link to="/" className="mt-4 block text-accent underline">
+            Volver a Explorar
+          </Link>
+        </StatusMessage>
+      </div>
     )
   }
 
@@ -111,7 +116,7 @@ function MediaDetail({ media }) {
           </header>
 
           {facts.length > 0 && (
-            <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
               {facts.map(([label, value]) => (
                 <div key={label} className="contents">
                   <dt className="font-medium text-muted">{label}</dt>

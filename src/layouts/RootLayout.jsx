@@ -9,7 +9,7 @@ export function useAnnounce() {
 }
 
 const navLinkClass = ({ isActive }) =>
-  `rounded-md px-3 py-2 font-medium ${isActive ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`
+  `whitespace-nowrap rounded-md px-3 py-2 font-medium ${isActive ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`
 
 export default function RootLayout() {
   const [message, setMessage] = useState('')
@@ -36,7 +36,7 @@ export default function RootLayout() {
             aria-label="Principal"
             className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3"
           >
-            <NavLink to="/" className="text-lg font-semibold text-text">
+            <NavLink to="/" className="text-base font-semibold leading-tight text-text sm:text-lg">
               Explorador de anime y manga
             </NavLink>
             <ul className="flex gap-2">
