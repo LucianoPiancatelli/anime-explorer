@@ -12,7 +12,7 @@ export default function MediaCard({ media, libraryEntry, eager = false }) {
         {media.coverImage?.large ? (
           <img
             src={media.coverImage.large}
-            alt={title}
+            alt=""
             width="230"
             height="345"
             loading={eager ? 'eager' : 'lazy'}

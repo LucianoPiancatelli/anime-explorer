@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { clearCache } from './anilist.js'
-import { buildSearchVariables, fetchSearchPages, parseSearchParams, peekSearchPages } from './search.js'
+import { buildSearchVariables, fetchSearchPages, parseSearchParams, peekSearchPages, withKnownGenre } from './search.js'
 
 const params = (query) => new URLSearchParams(query)
 const CURRENT_YEAR = new Date().getFullYear()
@@ -61,6 +61,25 @@ describe('parseSearchParams', () => {
   test('excluded genres are dropped', () => {
     expect(parseSearchParams(params('?genre=Ecchi')).genre).toBeNull()
     expect(parseSearchParams(params('?genre=Hentai')).genre).toBeNull()
+  })
+})
+
+describe('withKnownGenre', () => {
+  const filters = { q: '', type: 'ANIME', genre: 'Foo', format: null, year: null, page: 1 }
+
+  test('drops a genre that is not in the loaded list', () => {
+    expect(withKnownGenre(filters, ['Action', 'Drama']).genre).toBeNull()
+  })
+
+  test('keeps a known genre, and any genre while the list is not loaded yet', () => {
+    expect(withKnownGenre({ ...filters, genre: 'Drama' }, ['Action', 'Drama']).genre).toBe('Drama')
+    expect(withKnownGenre(filters, []).genre).toBe('Foo')
+  })
+
+  test('returns the same object when nothing changes', () => {
+    const known = { ...filters, genre: 'Drama' }
+
+    expect(withKnownGenre(known, ['Drama'])).toBe(known)
   })
 })
 

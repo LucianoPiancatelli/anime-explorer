@@ -14,7 +14,7 @@ export function useGenres() {
     const controller = new AbortController()
     cachedRequest(GENRES_QUERY, {}, { signal: controller.signal })
       .then((data) => setGenres(allowed(data)))
-      .catch(() => {}) // Without genres the filter is simply hidden.
+      .catch(() => {}) // Without genres the select stays disabled on "Todos".
     return () => controller.abort()
   }, [genres.length])
 

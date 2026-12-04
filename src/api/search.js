@@ -41,6 +41,15 @@ export function parseSearchParams(params) {
   }
 }
 
+/**
+ * Once AniList's genre list is loaded, a genre that is not in it (a hand-edited
+ * ?genre=Foo) is dropped: otherwise it would filter results while the select shows "Todos".
+ */
+export function withKnownGenre(filters, genres) {
+  if (!filters.genre || genres.length === 0 || genres.includes(filters.genre)) return filters
+  return { ...filters, genre: null }
+}
+
 export function buildSearchVariables(filters, page) {
   const hasQuery = filters.q.length >= MIN_QUERY_LENGTH
   const variables = {

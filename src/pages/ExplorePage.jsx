@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { MIN_QUERY_LENGTH, parseSearchParams } from '../api/search.js'
+import { MIN_QUERY_LENGTH, parseSearchParams, withKnownGenre } from '../api/search.js'
 import MediaGrid, { MediaGridSkeleton } from '../components/MediaGrid.jsx'
 import SearchForm from '../components/SearchForm.jsx'
-import StatusMessage, { errorMessage } from '../components/StatusMessage.jsx'
+import StatusMessage from '../components/StatusMessage.jsx'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
 import { useGenres } from '../hooks/useGenres.js'
 import { useMediaSearch } from '../hooks/useMediaSearch.js'
-import { useAnnounce } from '../layouts/RootLayout.jsx'
+import { useAnnounce } from '../layouts/announce.js'
 
 const DEBOUNCE_MS = 400
 
@@ -19,12 +19,20 @@ const toQuery = (text) => {
 
 export default function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const filters = useMemo(() => parseSearchParams(searchParams), [searchParams])
   const genres = useGenres()
+  const filters = useMemo(() => withKnownGenre(parseSearchParams(searchParams), genres), [searchParams, genres])
   const announce = useAnnounce()
 
   const [text, setText] = useState(filters.q)
   const debouncedText = useDebouncedValue(text, DEBOUNCE_MS)
+
+  // URL → input, when the URL changes from outside (Back, a shared link).
+  // Adjusted during render (not in an effect) so the input never shows a stale value.
+  const [syncedQ, setSyncedQ] = useState(filters.q)
+  if (filters.q !== syncedQ) {
+    setSyncedQ(filters.q)
+    if (toQuery(text) !== filters.q) setText(filters.q)
+  }
 
   // Any change other than "Cargar más" starts again from page 1.
   // `replace` keeps typing and filtering out of the history, so Back leaves the page.
@@ -51,20 +59,14 @@ export default function ExplorePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedText])
 
-  // URL → input, when the URL changes from outside (Back, a shared link).
-  useEffect(() => {
-    setText((current) => (toQuery(current) === filters.q ? current : filters.q))
-  }, [filters.q])
-
   const { items, hasNextPage, status, isLoadingMore, error, retry } = useMediaSearch(filters, filters.page)
 
+  // Errors are announced by the role="alert" of StatusMessage; this only announces results.
   useEffect(() => {
     if (status === 'success') {
       announce(items.length === 0 ? 'No hay resultados' : `${items.length} resultados`)
-    } else if (status === 'error') {
-      announce(errorMessage(error))
     }
-  }, [status, items.length, error, announce])
+  }, [status, items.length, announce])
 
   const typeLabel = filters.type === 'MANGA' ? 'manga' : 'anime'
   const heading = filters.q ? `Resultados para «${filters.q}»` : `Tendencias en ${typeLabel}`

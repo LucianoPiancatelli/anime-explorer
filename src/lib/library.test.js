@@ -27,6 +27,12 @@ describe('toSnapshot', () => {
 
     expect(toSnapshot(media)).toEqual(onePiece)
   })
+
+  test('a stored entry gives back the same snapshot (Mi lista saves from entries)', () => {
+    const stored = { ...onePiece, status: 'DROPPED', score: 6, updatedAt: 5 }
+
+    expect(toSnapshot(stored)).toEqual(onePiece)
+  })
 })
 
 describe('upsertEntry', () => {

@@ -3,7 +3,7 @@ const ERROR_MESSAGES = {
   'not-found': 'Este título no está disponible.',
 }
 
-export function errorMessage(error) {
+function errorMessage(error) {
   if (error?.kind === 'rate-limit') {
     const wait = error.retryAfter ? `${error.retryAfter} segundos` : 'un minuto'
     return `Hiciste muchas búsquedas seguidas, probá de nuevo en ${wait}.`

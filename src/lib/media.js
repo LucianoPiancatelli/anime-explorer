@@ -82,6 +82,16 @@ export function isAllowedMedia(media) {
   return !(media.genres ?? []).some((genre) => EXCLUDED_GENRES.includes(genre))
 }
 
+// AniList ids are GraphQL Int: anything larger is rejected by the API, so it is a 404 here.
+const MAX_GRAPHQL_INT = 2147483647
+
+/** The id from a URL segment, or null when it cannot be an AniList id. */
+export function parseMediaId(raw) {
+  if (!/^[1-9]\d*$/.test(raw ?? '')) return null
+  const id = Number(raw)
+  return id <= MAX_GRAPHQL_INT ? id : null
+}
+
 export function mediaPath(media) {
   return `/${media.type.toLowerCase()}/${media.id}`
 }

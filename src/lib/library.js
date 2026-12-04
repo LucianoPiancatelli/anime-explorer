@@ -19,13 +19,17 @@ export function statusLabel(status, type) {
 
 const isValidScore = (score) => score === null || (Number.isInteger(score) && score >= 1 && score <= 10)
 
-/** The minimum Mi lista needs to render without calling the API. */
+/**
+ * The minimum Mi lista needs to render without calling the API.
+ * Accepts AniList media or an entry already stored (Mi lista saves from those).
+ */
 export function toSnapshot(media) {
+  const isStored = typeof media.title === 'string'
   return {
     id: media.id,
     type: media.type,
-    title: displayTitle(media.title),
-    coverUrl: media.coverImage?.large ?? null,
+    title: isStored ? media.title : displayTitle(media.title),
+    coverUrl: (isStored ? media.coverUrl : media.coverImage?.large) ?? null,
     format: media.format ?? null,
   }
 }

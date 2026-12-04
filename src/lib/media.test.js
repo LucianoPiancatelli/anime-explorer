@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest'
-import { displayTitle, getAuthors, isAllowedMedia, mediaPath, relationLabel, stripTags } from './media.js'
+import {
+  displayTitle,
+  getAuthors,
+  isAllowedMedia,
+  mediaPath,
+  parseMediaId,
+  relationLabel,
+  stripTags,
+} from './media.js'
 
 describe('displayTitle', () => {
   test('prefers english, then romaji, then empty', () => {
@@ -86,6 +94,19 @@ describe('isAllowedMedia', () => {
     expect(isAllowedMedia({ isAdult: false, genres: ['Drama'] })).toBe(true)
     expect(isAllowedMedia({ isAdult: false })).toBe(true)
     expect(isAllowedMedia(null)).toBe(false)
+  })
+})
+
+describe('parseMediaId', () => {
+  test('accepts positive integers up to the GraphQL Int limit', () => {
+    expect(parseMediaId('21')).toBe(21)
+    expect(parseMediaId('2147483647')).toBe(2147483647)
+  })
+
+  test('rejects anything else', () => {
+    for (const raw of ['0', '-1', '021', 'abc', '2.5', '', undefined, '2147483648', '99999999999']) {
+      expect(parseMediaId(raw)).toBeNull()
+    }
   })
 })
 

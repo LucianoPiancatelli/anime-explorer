@@ -1,23 +1,32 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import LibraryControl from '../components/LibraryControl.jsx'
 import StatusMessage from '../components/StatusMessage.jsx'
 import { useLibrary } from '../hooks/useLibrary.js'
 import { useMediaDetail } from '../hooks/useMediaDetail.js'
-import { useAnnounce } from '../layouts/RootLayout.jsx'
-import { displayTitle, formatLabel, getAuthors, isAllowedMedia, mediaPath, relationLabel, stripTags } from '../lib/media.js'
+import { useAnnounce } from '../layouts/announce.js'
+import {
+  displayTitle,
+  formatLabel,
+  getAuthors,
+  isAllowedMedia,
+  mediaPath,
+  parseMediaId,
+  relationLabel,
+  stripTags,
+} from '../lib/media.js'
 import NotFoundPage from './NotFoundPage.jsx'
 
 const ROUTE_TYPES = ['anime', 'manga']
 const APP_NAME = 'Explorador de anime y manga'
 
 export default function DetailPage() {
-  const { type, id } = useParams()
-  const isValidRoute = ROUTE_TYPES.includes(type) && /^[1-9]\d*$/.test(id)
+  const params = useParams()
+  const id = parseMediaId(params.id)
 
-  if (!isValidRoute) return <NotFoundPage />
+  if (!ROUTE_TYPES.includes(params.type) || id === null) return <NotFoundPage />
   // key: a new id starts from a clean state (no stale error from the previous title).
-  return <Detail key={id} id={Number(id)} routeType={type} />
+  return <Detail key={id} id={id} routeType={params.type} />
 }
 
 function Detail({ id, routeType }) {
@@ -56,6 +65,7 @@ function Detail({ id, routeType }) {
 function MediaDetail({ media }) {
   const { getEntry, saveEntry, deleteEntry } = useLibrary()
   const announce = useAnnounce()
+  const libraryHeadingRef = useRef(null)
   const entry = getEntry(media.id)
 
   const title = displayTitle(media.title)
@@ -78,9 +88,11 @@ function MediaDetail({ media }) {
     announce('Guardado en Mi lista')
   }
 
+  // The "Quitar" button disappears with the entry: move focus to the section heading.
   function handleRemove() {
     deleteEntry(media.id)
     announce('Quitado de Mi lista')
+    libraryHeadingRef.current?.focus()
   }
 
   const cover = media.coverImage?.extraLarge ?? media.coverImage?.large
@@ -127,7 +139,7 @@ function MediaDetail({ media }) {
           )}
 
           <section aria-labelledby="library-heading" className="rounded-lg border border-border bg-surface p-4">
-            <h2 id="library-heading" className="mb-3 font-semibold">
+            <h2 id="library-heading" ref={libraryHeadingRef} tabIndex={-1} className="mb-3 font-semibold">
               Mi lista
             </h2>
             <LibraryControl type={media.type} entry={entry} onSave={handleSave} onRemove={handleRemove} />

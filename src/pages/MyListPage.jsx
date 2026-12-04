@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import LibraryControl from '../components/LibraryControl.jsx'
 import { useLibrary } from '../hooks/useLibrary.js'
-import { useAnnounce } from '../layouts/RootLayout.jsx'
+import { useAnnounce } from '../layouts/announce.js'
 import {
   LIST_TABS,
   countByTab,

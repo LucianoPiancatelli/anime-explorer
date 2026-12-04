@@ -1,12 +1,6 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
-
-const AnnounceContext = createContext(() => {})
-
-// Returns a function that reads a message aloud through the shared aria-live region.
-export function useAnnounce() {
-  return useContext(AnnounceContext)
-}
+import { AnnounceContext } from './announce.js'
 
 const navLinkClass = ({ isActive }) =>
   `whitespace-nowrap rounded-md px-3 py-2 font-medium ${isActive ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`
