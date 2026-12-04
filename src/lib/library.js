@@ -60,6 +60,23 @@ export function filterEntries(library, { tab, type }) {
     .sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
+export const LIST_TABS = ['ALL', ...STATUSES, 'LIKED']
+const LIST_TYPES = ['ALL', ...MEDIA_TYPES]
+
+export function countByTab(library, type) {
+  return Object.fromEntries(LIST_TABS.map((tab) => [tab, filterEntries(library, { tab, type }).length]))
+}
+
+/** Mi lista keeps its tab and type in the URL; anything unknown falls back to "Todos". */
+export function parseListParams(params) {
+  const tab = params.get('tab')
+  const type = params.get('type')
+  return {
+    tab: LIST_TABS.includes(tab) ? tab : 'ALL',
+    type: LIST_TYPES.includes(type) ? type : 'ALL',
+  }
+}
+
 function isValidEntry(key, entry) {
   return (
     entry !== null &&

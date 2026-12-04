@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { filterEntries, parseLibrary, removeEntry, statusLabel, toSnapshot, upsertEntry } from './library.js'
+import {
+  countByTab,
+  filterEntries,
+  parseLibrary,
+  parseListParams,
+  removeEntry,
+  statusLabel,
+  toSnapshot,
+  upsertEntry,
+} from './library.js'
 
 const frieren = { id: 154587, type: 'ANIME', title: 'Frieren', coverUrl: 'https://img/frieren.jpg', format: 'TV' }
 const berserk = { id: 30002, type: 'MANGA', title: 'Berserk', coverUrl: 'https://img/berserk.jpg', format: 'MANGA' }
@@ -81,6 +90,30 @@ describe('filterEntries', () => {
 
   test('LIKED returns score >= 8 regardless of status', () => {
     expect(filterEntries(library, { tab: 'LIKED', type: 'ALL' }).map((entry) => entry.id)).toEqual([30002, 154587])
+  })
+})
+
+describe('countByTab', () => {
+  test('counts every tab for the chosen type', () => {
+    let library = {}
+    library = upsertEntry(library, frieren, { status: 'COMPLETED', score: 10 }, 1000)
+    library = upsertEntry(library, berserk, { status: 'CURRENT', score: 9 }, 3000)
+    library = upsertEntry(library, onePiece, { status: 'DROPPED', score: null }, 2000)
+
+    expect(countByTab(library, 'ALL')).toEqual({ ALL: 3, PLANNING: 0, CURRENT: 1, COMPLETED: 1, DROPPED: 1, LIKED: 2 })
+    expect(countByTab(library, 'ANIME')).toEqual({ ALL: 2, PLANNING: 0, CURRENT: 0, COMPLETED: 1, DROPPED: 1, LIKED: 1 })
+  })
+})
+
+describe('parseListParams', () => {
+  test('defaults and junk → ALL', () => {
+    expect(parseListParams(new URLSearchParams(''))).toEqual({ tab: 'ALL', type: 'ALL' })
+    expect(parseListParams(new URLSearchParams('?tab=WATCHING&type=GAME'))).toEqual({ tab: 'ALL', type: 'ALL' })
+  })
+
+  test('accepts valid tabs and types', () => {
+    expect(parseListParams(new URLSearchParams('?tab=LIKED&type=MANGA'))).toEqual({ tab: 'LIKED', type: 'MANGA' })
+    expect(parseListParams(new URLSearchParams('?tab=PLANNING&type=ANIME'))).toEqual({ tab: 'PLANNING', type: 'ANIME' })
   })
 })
 
