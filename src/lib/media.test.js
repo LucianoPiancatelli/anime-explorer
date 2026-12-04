@@ -55,6 +55,16 @@ describe('getAuthors', () => {
     expect(getAuthors(anime)).toEqual(['Madhouse', 'Kanehito Yamada'])
   })
 
+  test('anime → "Original Story" also counts as author', () => {
+    const anime = {
+      type: 'ANIME',
+      studios: { nodes: [{ name: 'MADHOUSE' }] },
+      staff: staff(['Original Story', 'Kanehito Yamada'], ['Original Character Design', 'Tsukasa Abe']),
+    }
+
+    expect(getAuthors(anime)).toEqual(['MADHOUSE', 'Kanehito Yamada'])
+  })
+
   test('without staff or studios → []', () => {
     expect(getAuthors({ type: 'ANIME' })).toEqual([])
     expect(getAuthors({ type: 'MANGA', staff: { edges: [] } })).toEqual([])

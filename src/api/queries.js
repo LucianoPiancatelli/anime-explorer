@@ -77,7 +77,7 @@ export const DETAIL_QUERY = `
           name
         }
       }
-      staff(perPage: 25) {
+      staff(perPage: 25, sort: [RELEVANCE, ID]) {
         edges {
           role
           node {

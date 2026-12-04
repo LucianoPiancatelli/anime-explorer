@@ -37,7 +37,7 @@ const RELATION_LABELS = {
 }
 
 const MANGA_AUTHOR_ROLES = ['Story & Art', 'Story', 'Original Creator']
-const ANIME_AUTHOR_ROLES = ['Original Creator']
+const ANIME_AUTHOR_ROLES = ['Original Creator', 'Original Story']
 
 const ENTITIES = { amp: '&', quot: '"', '#039': "'", '#39': "'", lt: '<', gt: '>' }
 
