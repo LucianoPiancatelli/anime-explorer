@@ -27,8 +27,9 @@ Que el proyecto tenga identidad propia y no parezca una plantilla. Las funciones
 
 ## Reglas
 
-- **Plato:** siempre de perfil. La portada se apoya en él. Blanco si el título no está en la lista; de color si está, con el estado y el puntaje escritos. El color nunca va sin su palabra.
+- **Plato:** en perspectiva, con borde, centro y pie. La portada se apoya adentro y su base sigue la curva. Blanco si el título no está en la lista; de color si está, con el estado y el puntaje escritos. El color nunca va sin su palabra.
 - **Cinta:** tendencias sin filtros (12 títulos) y relacionados del detalle. Se mueve con scroll nativo y botones. Sin animación automática. Una búsqueda o un filtro muestran solo la grilla.
+- **Movimiento:** responde a una acción, dura menos de medio segundo (el giro del plato, 0,9 s) y desaparece con movimiento reducido. La portada solo se levanta donde lleva a algún lado.
 - **Pilas:** Mi lista abre con una pila por estado, que también es el filtro. Se dibujan 10 platos como máximo y el número real va escrito. "Todos" y "Me gustaron" siguen como filtros aparte, porque cruzan estados.
 - **Tipografía:** Dela Gothic One (afiche japonés) en encabezados y números; Zen Kaku Gothic New en el resto. Los títulos de las tarjetas no usan la display. El japonés nativo usa la fuente del sistema.
 - **Sin** dibujos de comida, palabras de comida, texturas de papel ni japonés decorativo. El único japonés es el título original que manda la API.

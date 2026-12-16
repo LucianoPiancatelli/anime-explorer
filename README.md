@@ -90,6 +90,16 @@ La primera versión era un dashboard oscuro genérico. El rediseño sale del nom
 
 **Un color por estado, siempre con su palabra.** Es lo que hace un restaurante de cinta con los platos. El color solo no alcanza para alguien que no los distingue, así que el estado va escrito. El texto sobre cada plato tiene un contraste de 6.7:1 o más.
 
+**El plato es un SVG en perspectiva y la portada se apoya adentro.** La primera versión era medio óvalo plano con un rectángulo encima y no parecían parte de lo mismo. Ahora la base de la portada sigue la curva del plato. El mismo dibujo se usa en las tarjetas, los botones de estado y las pilas.
+
+**Las animaciones responden a algo que hiciste.** Al pasar por un título, la portada se levanta y el plato gira, que es lo que significa *kaiten*. Al elegir un estado, la portada cae en el plato nuevo. Solo se mueven solos los platos vacíos mientras carga la página. Todo es CSS, sin librerías.
+
+**El giro mueve las marcas del borde, no el plato.** Una elipse se ve igual en cualquier ángulo. Las marcas son un trazo punteado y la animación corre su `stroke-dashoffset`.
+
+**Los filtros son `<select>` reales con `appearance: base-select`.** Un desplegable hecho con `<div>` obliga a programar el teclado y el lector de pantalla. Así los resuelve el navegador y el CSS solo cambia el diseño. Si el navegador no lo soporta, se abre su lista de siempre.
+
+**Movimiento reducido.** Si la persona lo pidió en su sistema, no hay animaciones ni demoras. Los desplegables y la transición entre páginas necesitan reglas propias, porque el selector `*` no los alcanza.
+
 **La cinta usa el scroll nativo.** Es una lista con `overflow-x` y `scroll-snap`: anda con el dedo, el trackpad y el teclado sin código de arrastre. Los botones solo llaman a `scrollBy`. No se mueve sola, porque una animación constante molesta para leer y elegir.
 
 **La cinta recuerda su posición.** `<ScrollRestoration />` solo restaura el scroll de la ventana. Guardo el de cada cinta en un `Map`, así Atrás te deja en la portada que habías tocado.
@@ -141,9 +151,9 @@ El rediseño todavía no está publicado. Medido en local el 16/12/2026, con las
 | Explorar en celular | Rendimiento | Accesibilidad | Buenas prácticas | SEO | CLS |
 |---|---|---|---|---|---|
 | Antes | 89 | 100 | 100 | 100 | 0 |
-| Kaiten | 85 a 88 | 100 | 100 | 100 | 0 |
+| Kaiten | 85 | 100 | 100 | 100 | 0 a 0.017 |
 
-En escritorio da 100 en las cuatro. En celular, el detalle da 90 y Mi lista 98. Explorar queda por debajo de la meta de 90: hay que volver a medirlo cuando esté publicado.
+En escritorio da 100 en las cuatro. En celular, el detalle da 89 y Mi lista 98. Explorar queda por debajo de la meta de 90: la primera portada espera al código y a la respuesta de AniList, y ese día pesaba 128 KB. Demorar las demás portadas no lo mejoró. Hay que volver a medirlo cuando esté publicado.
 
 La primera medición en celular dio 90, con un movimiento de diseño (CLS) de 0.143. Había dos causas:
 - El selector de géneros aparecía recién cuando llegaba la lista y empujaba los resultados hacia abajo.
