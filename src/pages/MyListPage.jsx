@@ -1,15 +1,12 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import LibraryControl from '../components/LibraryControl.jsx'
+import Plate from '../components/Plate.jsx'
+import StatusStacks from '../components/StatusStacks.jsx'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useLibrary } from '../hooks/useLibrary.js'
 import { useAnnounce } from '../layouts/announce.js'
-import {
-  LIST_TABS,
-  countByTab,
-  filterEntries,
-  parseListParams,
-  statusLabel,
-} from '../lib/library.js'
+import { countByTab, filterEntries, parseListParams } from '../lib/library.js'
 import { formatLabel, mediaPath } from '../lib/media.js'
 
 const TYPE_OPTIONS = [
@@ -18,11 +15,11 @@ const TYPE_OPTIONS = [
   ['MANGA', 'Manga'],
 ]
 
-function tabLabel(tab, type) {
-  if (tab === 'ALL') return 'Todos'
-  if (tab === 'LIKED') return 'Me gustaron'
-  return statusLabel(tab, type)
-}
+// These two cut across statuses, so they are not stacks.
+const CROSS_TABS = [
+  ['ALL', 'Todos'],
+  ['LIKED', 'Me gustaron'],
+]
 
 const idsFor = (library, tab, type) => filterEntries(library, { tab, type }).map((entry) => entry.id)
 
@@ -33,6 +30,7 @@ export default function MyListPage() {
   const announce = useAnnounce()
   const headingRef = useRef(null)
   const typeId = useId()
+  useDocumentTitle('Mi lista')
 
   // Which rows are shown, and in what order, is fixed while the person stays on a tab.
   // Otherwise each edit (each arrow key on a select, on Windows) would move or hide the
@@ -63,6 +61,12 @@ export default function MyListPage() {
     )
   }
 
+  // Choosing the current tab again also refreshes the rows: an edit may have left one that no longer belongs.
+  function selectTab(nextTab) {
+    setView({ key: `${nextTab}|${type}`, ids: idsFor(library, nextTab, type) })
+    updateParams({ tab: nextTab })
+  }
+
   function handleSave(entry, values) {
     saveEntry(entry, values)
     announce(`${entry.title}: guardado`)
@@ -76,44 +80,54 @@ export default function MyListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold">
+    <div className="space-y-8">
+      <h1 ref={headingRef} tabIndex={-1} className="w-fit font-display text-3xl sm:text-5xl">
         Mi lista
       </h1>
 
+      <StatusStacks
+        counts={counts}
+        type={type}
+        activeTab={tab}
+        onSelect={selectTab}
+        disabled={isEmpty}
+      />
+
       {isEmpty ? (
-        <div className="rounded-lg border border-border bg-surface p-6 text-center">
-          <p className="text-muted">Todavía no agregaste nada.</p>
-          <Link to="/" className="mt-4 inline-block rounded-md bg-accent px-4 py-2 font-medium text-accent-ink">
-            Ir a Explorar
+        <div className="space-y-4 text-lg">
+          <p className="max-w-prose">
+            Todavía no guardaste nada. Entrá a un título, elegí un estado y se suma a su pila.
+          </p>
+          <Link to="/" className="button button-primary">
+            Ver las tendencias
           </Link>
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
-              {LIST_TABS.map((option) => (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div role="group" aria-label="Filtrar por todos los estados" className="flex flex-wrap gap-2">
+              {CROSS_TABS.map(([option, label]) => (
                 <button
                   key={option}
                   type="button"
                   aria-pressed={tab === option}
-                  onClick={() => updateParams({ tab: option })}
-                  className="min-h-11 rounded-full border border-border px-4 py-2 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
+                  onClick={() => selectTab(option)}
+                  className="button"
                 >
-                  {tabLabel(option, type)} <span className="opacity-80">({counts[option]})</span>
+                  {label} ({counts[option]})
                 </button>
               ))}
             </div>
 
-            <div>
-              <label htmlFor={typeId} className="mb-1 block text-sm font-medium">
+            <div className="flex items-center gap-3">
+              <label htmlFor={typeId} className="font-bold">
                 Tipo
               </label>
               <select
                 id={typeId}
                 value={type}
                 onChange={(event) => updateParams({ type: event.target.value })}
-                className="rounded-md border border-border bg-surface px-3 py-2 text-text"
+                className="field w-32"
               >
                 {TYPE_OPTIONS.map(([value, label]) => (
                   <option key={value} value={value}>
@@ -125,36 +139,42 @@ export default function MyListPage() {
           </div>
 
           {entries.length === 0 ? (
-            <p className="py-8 text-center text-muted">No hay títulos en esta sección.</p>
+            <p className="py-8 text-lg">No tenés títulos acá todavía.</p>
           ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+            <ul className="grid gap-x-10 lg:grid-cols-2">
               {entries.map((entry) => (
-                <li key={entry.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-                  <div className="flex flex-1 items-center gap-4">
-                    {entry.coverUrl ? (
-                      <img
-                        src={entry.coverUrl}
-                        alt={entry.title}
-                        width="64"
-                        height="96"
-                        loading="lazy"
-                        className="h-24 w-16 shrink-0 rounded-md bg-surface-2 object-cover"
-                      />
-                    ) : (
-                      <div className="h-24 w-16 shrink-0 rounded-md bg-surface-2" />
-                    )}
-                    <div>
-                      <Link to={mediaPath(entry)} className="font-medium hover:underline">
-                        {entry.title}
-                      </Link>
-                      <p className="text-sm text-muted">
-                        {[...new Set([entry.type === 'MANGA' ? 'Manga' : 'Anime', formatLabel(entry.format)])]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
+                <li key={entry.id} className="grid grid-cols-[8rem_1fr] gap-x-5 gap-y-4 border-t-2 border-ink py-5 grid-rows-[1fr_auto]">
+                  <div className="row-span-2">
+                    <div className="mx-[8%] aspect-[2/3] bg-paper">
+                      {entry.coverUrl && (
+                        <img
+                          src={entry.coverUrl}
+                          alt=""
+                          width="107"
+                          height="161"
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                    </div>
+                    {/* The selects next to it already say the status and the score. */}
+                    <div aria-hidden="true">
+                      <Plate entry={entry} type={entry.type} />
                     </div>
                   </div>
-                  <div className="sm:w-96">
+                  <div>
+                    <h2 className="font-bold leading-snug">
+                      <Link to={mediaPath(entry)} className="text-lg hover:underline">
+                        {entry.title}
+                      </Link>
+                    </h2>
+                    <p className="text-sm text-muted">
+                      {[...new Set([entry.type === 'MANGA' ? 'Manga' : 'Anime', formatLabel(entry.format)])]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </p>
+                  </div>
+                  <div>
                     <LibraryControl
                       type={entry.type}
                       entry={entry}

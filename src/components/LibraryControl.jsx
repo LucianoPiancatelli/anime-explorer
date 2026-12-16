@@ -2,22 +2,19 @@ import { useId } from 'react'
 import { STATUSES, statusLabel } from '../lib/library.js'
 
 const SCORES = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
-const fieldClass =
-  'w-full rounded-md border border-border bg-surface px-3 py-2 text-text disabled:cursor-not-allowed disabled:opacity-60'
 
 /**
- * Status + score for one title. Used on the detail page and in each row of Mi lista.
- * The score needs a status first: a title is added to the list by giving it a status.
+ * Status + score of a saved title, compact enough for a row of Mi lista.
+ * The detail page uses StatusPicker, which has room to show every option.
  */
 export default function LibraryControl({ type, entry, onSave, onRemove, titleForLabels }) {
   const id = useId()
-  const suffix = titleForLabels ? ` de ${titleForLabels}` : ''
+  const suffix = ` de ${titleForLabels}`
 
   // Removing is only done with the button: on Windows an arrow key on the select
-  // already counts as a choice, and passing over "Sin agregar" must not delete anything.
+  // already counts as a choice, and moving through the options must not delete anything.
   function handleStatus(event) {
-    const status = event.target.value
-    if (status) onSave({ status, score: entry?.score ?? null })
+    onSave({ status: event.target.value, score: entry.score })
   }
 
   function handleScore(event) {
@@ -26,13 +23,12 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-40 flex-1">
-        <label htmlFor={`${id}-status`} className="mb-1 block text-sm font-medium">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="flex-1">
+        <label htmlFor={`${id}-status`} className="mb-1 block text-sm font-bold">
           Estado<span className="sr-only">{suffix}</span>
         </label>
-        <select id={`${id}-status`} value={entry?.status ?? ''} onChange={handleStatus} className={fieldClass}>
-          {!entry && <option value="">Sin agregar</option>}
+        <select id={`${id}-status`} value={entry.status} onChange={handleStatus} className="field">
           {STATUSES.map((status) => (
             <option key={status} value={status}>
               {statusLabel(status, type)}
@@ -41,17 +37,15 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
         </select>
       </div>
 
-      <div className="min-w-32 flex-1">
-        <label htmlFor={`${id}-score`} className="mb-1 block text-sm font-medium">
+      <div className="flex-1">
+        <label htmlFor={`${id}-score`} className="mb-1 block text-sm font-bold">
           Puntaje<span className="sr-only">{suffix}</span>
         </label>
         <select
           id={`${id}-score`}
-          value={entry?.score ?? ''}
+          value={entry.score ?? ''}
           onChange={handleScore}
-          disabled={!entry}
-          aria-describedby={entry ? undefined : `${id}-score-hint`}
-          className={fieldClass}
+          className="field"
         >
           <option value="">Sin puntaje</option>
           {SCORES.map((score) => (
@@ -60,22 +54,11 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
             </option>
           ))}
         </select>
-        {!entry && (
-          <p id={`${id}-score-hint`} className="sr-only">
-            Elegí un estado para poder puntuar.
-          </p>
-        )}
       </div>
 
-      {entry && (
-        <button
-          type="button"
-          onClick={onRemove}
-          className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-text hover:bg-surface-2"
-        >
-          Quitar de mi lista<span className="sr-only">{suffix}</span>
-        </button>
-      )}
+      <button type="button" onClick={onRemove} className="text-button self-start sm:self-auto">
+        Quitar<span className="sr-only">{suffix} de mi lista</span>
+      </button>
     </div>
   )
 }
