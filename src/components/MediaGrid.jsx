@@ -1,30 +1,29 @@
 import { useLibrary } from '../hooks/useLibrary.js'
-import MediaCard from './MediaCard.jsx'
+import MediaCard, { MediaCardSkeleton } from './MediaCard.jsx'
 
-// The first row is above the fold: loading it lazily delays the largest paint.
-const EAGER_COUNT = 6
+const gridClass = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6'
 
 export function MediaGridSkeleton() {
   return (
-    <ul aria-hidden="true" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+    <ul aria-hidden="true" className={gridClass}>
       {Array.from({ length: 12 }, (_, index) => (
         <li key={index}>
-          <div className="aspect-[2/3] animate-pulse rounded-lg bg-surface-2" />
-          <div className="mt-2 h-4 w-3/4 rounded bg-surface-2" />
+          <MediaCardSkeleton />
         </li>
       ))}
     </ul>
   )
 }
 
-export default function MediaGrid({ items }) {
+/** `eagerCount`: covers above the fold, where lazy loading would delay the largest paint. */
+export default function MediaGrid({ items, eagerCount = 0 }) {
   const { library } = useLibrary()
 
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+    <ul className={gridClass}>
       {items.map((media, index) => (
         <li key={media.id}>
-          <MediaCard media={media} libraryEntry={library[media.id]} eager={index < EAGER_COUNT} />
+          <MediaCard media={media} libraryEntry={library[media.id]} eager={index < eagerCount} />
         </li>
       ))}
     </ul>

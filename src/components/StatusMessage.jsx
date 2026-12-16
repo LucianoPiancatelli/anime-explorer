@@ -13,21 +13,22 @@ function errorMessage(error) {
 
 export default function StatusMessage({ kind, error, onRetry, children }) {
   if (kind === 'loading') {
-    return <p className="py-8 text-center text-muted">{children ?? 'Cargando…'}</p>
+    /* As tall as the screen, so the footer does not jump when the content arrives. */
+    return <p className="min-h-svh py-8 text-lg font-bold">{children ?? 'Cargando…'}</p>
   }
 
   if (kind === 'empty') {
-    return <p className="py-8 text-center text-muted">{children}</p>
+    return <div className="max-w-prose text-lg">{children}</div>
   }
 
   return (
-    <div role="alert" className="rounded-lg border border-border bg-surface p-6 text-center">
-      <p className="text-danger">{errorMessage(error)}</p>
+    <div role="alert" className="max-w-2xl border-l-8 border-danger bg-paper p-6">
+      <p className="text-lg font-bold text-danger">{errorMessage(error)}</p>
       {onRetry && error?.kind !== 'not-found' && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 rounded-md bg-accent px-4 py-2 font-medium text-accent-ink hover:brightness-110"
+          className="button button-primary mt-4"
         >
           Reintentar
         </button>

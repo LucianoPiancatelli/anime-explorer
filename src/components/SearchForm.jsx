@@ -1,9 +1,7 @@
-import { useId } from 'react'
-import { FORMATS_BY_TYPE } from '../lib/media.js'
+import { useId, useState } from 'react'
+import { FORMATS_BY_TYPE, genreLabel } from '../lib/media.js'
 
 const MIN_YEAR = 1940
-const fieldClass =
-  'w-full rounded-md border border-border bg-surface px-3 py-2 text-text placeholder:text-muted focus-visible:border-accent'
 
 function years() {
   const list = []
@@ -17,12 +15,16 @@ function years() {
  */
 export default function SearchForm({ text, onTextChange, filters, genres, onFilterChange }) {
   const id = useId()
+  const [isOpen, setIsOpen] = useState(false)
   const typeLabel = filters.type === 'MANGA' ? 'manga' : 'anime'
+  const activeCount = [filters.genre, filters.format, filters.year].filter(Boolean).length
+  // Until AniList's list arrives, the select still has to show the genre from the URL.
+  const genreOptions = genres.length > 0 ? genres : [filters.genre].filter(Boolean)
 
   return (
-    <form role="search" onSubmit={(event) => event.preventDefault()} className="space-y-4">
-      <div>
-        <label htmlFor={`${id}-q`} className="mb-1 block font-medium">
+    <form role="search" onSubmit={(event) => event.preventDefault()} className="grid grid-cols-[1fr_auto] gap-3 sm:gap-4">
+      <div className="col-span-2 sm:order-2 sm:col-span-1 sm:col-start-1 sm:row-start-1">
+        <label htmlFor={`${id}-q`} className="sr-only">
           Buscar {typeLabel}
         </label>
         <input
@@ -30,97 +32,102 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
           type="search"
           value={text}
           onChange={(event) => onTextChange(event.target.value)}
-          placeholder="Por ejemplo: Frieren"
+          placeholder="Título, por ejemplo Frieren"
           autoComplete="off"
-          className={fieldClass}
+          className="field min-h-13 px-4 text-lg placeholder:text-muted"
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <fieldset className="col-span-2 md:col-span-1">
-          <legend className="mb-1 font-medium">Tipo</legend>
-          <div className="flex gap-2">
-            {[
-              ['ANIME', 'Anime'],
-              ['MANGA', 'Manga'],
-            ].map(([value, label]) => (
-              <label
-                key={value}
-                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 py-2 has-[:checked]:border-accent has-[:checked]:bg-surface-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent"
-              >
-                <input
-                  type="radio"
-                  name={`${id}-type`}
-                  value={value}
-                  checked={filters.type === value}
-                  onChange={() => onFilterChange({ type: value, format: null })}
-                  className="accent-[var(--color-accent)]"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      <fieldset className="sm:order-1 sm:col-start-2 sm:row-start-1">
+        <legend className="sr-only">Tipo</legend>
+        <div className="flex h-11 w-fit overflow-hidden rounded-full border-2 border-ink bg-paper has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-ink sm:h-13">
+          {[
+            ['ANIME', 'Anime'],
+            ['MANGA', 'Manga'],
+          ].map(([value, label]) => (
+            <label
+              key={value}
+              className="flex cursor-pointer items-center px-5 font-bold has-[:checked]:bg-ink has-[:checked]:text-paper"
+            >
+              <input
+                type="radio"
+                name={`${id}-type`}
+                value={value}
+                checked={filters.type === value}
+                onChange={() => onFilterChange({ type: value, format: null })}
+                className="sr-only"
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-filters`}
+        onClick={() => setIsOpen(!isOpen)}
+        className="button sm:hidden"
+      >
+        Filtros{activeCount > 0 && ` (${activeCount})`}
+      </button>
+
+      <div
+        id={`${id}-filters`}
+        className={`${isOpen ? 'grid' : 'hidden'} col-span-2 gap-3 sm:order-3 sm:grid sm:grid-cols-3 sm:gap-4`}
+      >
         {/* Always rendered (disabled until the list arrives) so the layout does not jump. */}
-        <div>
-          <label htmlFor={`${id}-genre`} className="mb-1 block font-medium">
-            Género
-          </label>
-          <select
-            id={`${id}-genre`}
-            value={filters.genre ?? ''}
-            onChange={(event) => onFilterChange({ genre: event.target.value || null })}
-            disabled={genres.length === 0 && !filters.genre}
-            className={`${fieldClass} disabled:opacity-60`}
-          >
-            <option value="">Todos</option>
-            {(genres.length > 0 ? genres : [filters.genre].filter(Boolean)).map((genre) => (
-              <option key={genre} value={genre}>
-                {genre}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor={`${id}-format`} className="mb-1 block font-medium">
-            Formato
-          </label>
-          <select
-            id={`${id}-format`}
-            value={filters.format ?? ''}
-            onChange={(event) => onFilterChange({ format: event.target.value || null })}
-            className={fieldClass}
-          >
-            <option value="">Todos</option>
-            {FORMATS_BY_TYPE[filters.type].map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor={`${id}-year`} className="mb-1 block font-medium">
-            Año
-          </label>
-          <select
-            id={`${id}-year`}
-            value={filters.year ?? ''}
-            onChange={(event) => onFilterChange({ year: event.target.value ? Number(event.target.value) : null })}
-            className={fieldClass}
-          >
-            <option value="">Cualquiera</option>
-            {years().map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id={`${id}-genre`}
+          label="Género"
+          emptyLabel="Todos"
+          value={filters.genre}
+          onChange={(value) => onFilterChange({ genre: value })}
+          disabled={genreOptions.length === 0}
+          options={genreOptions.map((genre) => ({ value: genre, label: genreLabel(genre) }))}
+        />
+        <Select
+          id={`${id}-format`}
+          label="Formato"
+          emptyLabel="Todos"
+          value={filters.format}
+          onChange={(value) => onFilterChange({ format: value })}
+          options={FORMATS_BY_TYPE[filters.type]}
+        />
+        <Select
+          id={`${id}-year`}
+          label="Año"
+          emptyLabel="Cualquiera"
+          value={filters.year}
+          onChange={(value) => onFilterChange({ year: value && Number(value) })}
+          options={years().map((year) => ({ value: year, label: year }))}
+        />
       </div>
     </form>
+  )
+}
+
+function Select({ id, label, emptyLabel, value, onChange, options, disabled }) {
+  return (
+    <div className="flex items-center gap-3">
+      <label htmlFor={id} className="w-18 shrink-0 font-bold sm:w-auto">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value || null)}
+        disabled={disabled}
+        className="field"
+      >
+        <option value="">{emptyLabel}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }
