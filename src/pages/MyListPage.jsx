@@ -148,7 +148,7 @@ export default function MyListPage() {
                   <div className="row-span-2">
                     {/* Decorative: the selects next to it already say the status and the score. */}
                     <div aria-hidden="true">
-                      <Plate entry={entry} type={entry.type} compact>
+                      <Plate entry={entry} type={entry.type}>
                         {entry.coverUrl && (
                           <img
                             src={entry.coverUrl}

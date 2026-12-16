@@ -3,28 +3,26 @@ import { plateStyle } from '../lib/plateStyle.js'
 import PlateArt from './PlateArt.jsx'
 
 /**
- * A cover standing on its plate: white, or colored with the status and score of a saved title.
- * `compact` writes only the score, for places where the status is already next to it.
+ * A cover standing on its plate: white, or in the color of a saved title's status,
+ * which is written on the plate. The score hangs over the corner of the cover.
  */
-export default function Plate({ entry, type, compact = false, children }) {
+export default function Plate({ entry, type, children }) {
+  const score = entry?.score ?? null
+
   return (
     <div style={plateStyle(entry?.status)} className="plate">
       {/* key: a new status mounts the cover again, which replays its landing. */}
       <div key={entry?.status ?? 'none'} className="plate-cover">
-        {children}
+        <div className="plate-picture">{children}</div>
+        {score !== null && (
+          <p key={score} className="plate-score">
+            <span className="sr-only">Puntaje </span>
+            {score}
+          </p>
+        )}
       </div>
       <PlateArt />
-      {entry && (
-        <p className="plate-label">
-          {!compact && <span>{statusLabel(entry.status, type)}</span>}
-          {entry.score !== null && (
-            <span className="font-display">
-              <span className="sr-only">puntaje </span>
-              {entry.score}
-            </span>
-          )}
-        </p>
-      )}
+      {entry && <p className="plate-label">{statusLabel(entry.status, type)}</p>}
     </div>
   )
 }
