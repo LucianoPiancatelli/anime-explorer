@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { FORMATS_BY_TYPE, genreLabel } from '../lib/media.js'
+import Select from './Select.jsx'
 
 const MIN_YEAR = 1940
 
@@ -40,14 +41,14 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
 
       <fieldset className="sm:order-1 sm:col-start-2 sm:row-start-1">
         <legend className="sr-only">Tipo</legend>
-        <div className="flex h-11 w-fit overflow-hidden rounded-full border-2 border-ink bg-paper has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-ink sm:h-13">
+        <div className="type-switch h-11 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-ink sm:h-13">
           {[
             ['ANIME', 'Anime'],
             ['MANGA', 'Manga'],
           ].map(([value, label]) => (
             <label
               key={value}
-              className="flex cursor-pointer items-center px-5 font-bold has-[:checked]:bg-ink has-[:checked]:text-paper"
+              className="flex cursor-pointer items-center justify-center px-5 font-bold"
             >
               <input
                 type="radio"
@@ -75,19 +76,20 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
 
       <div
         id={`${id}-filters`}
-        className={`${isOpen ? 'grid' : 'hidden'} col-span-2 gap-3 sm:order-3 sm:grid sm:grid-cols-3 sm:gap-4`}
+        className={`${isOpen ? 'filters-open grid' : 'hidden'} col-span-2 gap-3 sm:order-3 sm:grid sm:grid-cols-3 sm:gap-4`}
       >
         {/* Always rendered (disabled until the list arrives) so the layout does not jump. */}
-        <Select
+        <Filter
           id={`${id}-genre`}
           label="Género"
           emptyLabel="Todos"
           value={filters.genre}
           onChange={(value) => onFilterChange({ genre: value })}
           disabled={genreOptions.length === 0}
+          columns={2}
           options={genreOptions.map((genre) => ({ value: genre, label: genreLabel(genre) }))}
         />
-        <Select
+        <Filter
           id={`${id}-format`}
           label="Formato"
           emptyLabel="Todos"
@@ -95,12 +97,13 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
           onChange={(value) => onFilterChange({ format: value })}
           options={FORMATS_BY_TYPE[filters.type]}
         />
-        <Select
+        <Filter
           id={`${id}-year`}
           label="Año"
           emptyLabel="Cualquiera"
           value={filters.year}
           onChange={(value) => onFilterChange({ year: value && Number(value) })}
+          columns={4}
           options={years().map((year) => ({ value: year, label: year }))}
         />
       </div>
@@ -108,18 +111,18 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
   )
 }
 
-function Select({ id, label, emptyLabel, value, onChange, options, disabled }) {
+function Filter({ id, label, emptyLabel, value, onChange, options, columns, disabled }) {
   return (
     <div className="flex items-center gap-3">
       <label htmlFor={id} className="w-18 shrink-0 font-bold sm:w-auto">
         {label}
       </label>
-      <select
+      <Select
         id={id}
         value={value ?? ''}
         onChange={(event) => onChange(event.target.value || null)}
         disabled={disabled}
-        className="field"
+        columns={columns}
       >
         <option value="">{emptyLabel}</option>
         {options.map((option) => (
@@ -127,7 +130,7 @@ function Select({ id, label, emptyLabel, value, onChange, options, disabled }) {
             {option.label}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   )
 }

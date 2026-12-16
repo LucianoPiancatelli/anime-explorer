@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { STATUSES, statusLabel } from '../lib/library.js'
 import { plateStyle } from '../lib/plateStyle.js'
+import PlateArt from './PlateArt.jsx'
 
 // Past this height a stack says "many"; the exact number is written below it.
 const MAX_PLATES = 10
@@ -32,18 +33,18 @@ export default function StatusStacks({ counts, type, activeTab, onSelect, disabl
             disabled={disabled}
             aria-pressed={activeTab === status}
             onClick={() => onSelect(status)}
-            className="group flex flex-col justify-end text-left"
+            style={plateStyle(status)}
+            className="group stack text-left"
           >
-            <span aria-hidden="true" className="flex flex-col px-1 sm:px-4">
-              {count === 0 ? (
-                <span style={plateStyle(status)} className="plate plate-option h-5" />
-              ) : (
-                Array.from({ length: Math.min(count, MAX_PLATES) }, (_, index) => (
-                  <span key={index} style={plateStyle(status)} className="plate -mt-1 h-5" />
-                ))
-              )}
+            <span aria-hidden="true" className={`stack-plates ${count === 0 ? 'is-empty' : ''}`}>
+              {/* From the bottom up: each plate is drawn over the one below it. */}
+              {Array.from({ length: Math.min(Math.max(count, 1), MAX_PLATES) }, (_, index) => (
+                <span key={index} style={{ '--index': index }}>
+                  <PlateArt />
+                </span>
+              ))}
             </span>
-            <span className="block rounded-b-sm border-2 border-ink bg-paper px-1 py-2 group-hover:bg-planning group-aria-pressed:bg-ink group-aria-pressed:text-paper group-disabled:border-transparent group-disabled:border-t-ink group-disabled:bg-transparent sm:px-4">
+            <span className="stack-base block rounded-sm border-2 border-ink px-1 py-2 group-aria-pressed:bg-ink group-aria-pressed:text-paper group-disabled:border-transparent group-disabled:border-t-ink group-disabled:bg-transparent sm:px-4">
               <span className="block font-display text-3xl leading-none sm:text-5xl">{count}</span>
               <span className="mt-1 block min-h-8 text-[0.6875rem] font-bold min-[360px]:text-xs sm:min-h-0 sm:text-base">
                 <StackLabel text={statusLabel(status, type)} />

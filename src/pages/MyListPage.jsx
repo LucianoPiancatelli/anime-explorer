@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import LibraryControl from '../components/LibraryControl.jsx'
 import Plate from '../components/Plate.jsx'
+import Select from '../components/Select.jsx'
 import StatusStacks from '../components/StatusStacks.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useLibrary } from '../hooks/useLibrary.js'
@@ -98,7 +99,7 @@ export default function MyListPage() {
           <p className="max-w-prose">
             Todavía no guardaste nada. Entrá a un título, elegí un estado y se suma a su pila.
           </p>
-          <Link to="/" className="button button-primary">
+          <Link viewTransition to="/" className="button button-primary">
             Ver las tendencias
           </Link>
         </div>
@@ -123,18 +124,18 @@ export default function MyListPage() {
               <label htmlFor={typeId} className="font-bold">
                 Tipo
               </label>
-              <select
+              <Select
                 id={typeId}
                 value={type}
                 onChange={(event) => updateParams({ type: event.target.value })}
-                className="field w-32"
+                className="w-36"
               >
                 {TYPE_OPTIONS.map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -143,28 +144,27 @@ export default function MyListPage() {
           ) : (
             <ul className="grid gap-x-10 lg:grid-cols-2">
               {entries.map((entry) => (
-                <li key={entry.id} className="grid grid-cols-[8rem_1fr] gap-x-5 gap-y-4 border-t-2 border-ink py-5 grid-rows-[1fr_auto]">
+                <li key={entry.id} className="plate-host grid grid-cols-[6rem_1fr] gap-x-4 min-[360px]:grid-cols-[8rem_1fr] min-[360px]:gap-x-5 gap-y-4 border-t-2 border-ink py-5 grid-rows-[1fr_auto]">
                   <div className="row-span-2">
-                    <div className="mx-[8%] aspect-[2/3] bg-paper">
-                      {entry.coverUrl && (
-                        <img
-                          src={entry.coverUrl}
-                          alt=""
-                          width="107"
-                          height="161"
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      )}
-                    </div>
-                    {/* The selects next to it already say the status and the score. */}
+                    {/* Decorative: the selects next to it already say the status and the score. */}
                     <div aria-hidden="true">
-                      <Plate entry={entry} type={entry.type} />
+                      <Plate entry={entry} type={entry.type} compact>
+                        {entry.coverUrl && (
+                          <img
+                            src={entry.coverUrl}
+                            alt=""
+                            width="107"
+                            height="161"
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                      </Plate>
                     </div>
                   </div>
                   <div>
                     <h2 className="font-bold leading-snug">
-                      <Link to={mediaPath(entry)} className="text-lg hover:underline">
+                      <Link viewTransition to={mediaPath(entry)} className="title-underline text-lg">
                         {entry.title}
                       </Link>
                     </h2>

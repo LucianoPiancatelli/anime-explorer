@@ -34,6 +34,9 @@
   --color-current: #ff8a6b;
   --color-completed: #5fcf95;
   --color-dropped: #b4bfcc;
+  /* Responses to a person overshoot a little and settle, like something set down on a counter. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --font-sans: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
   --font-ja: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
@@ -54,22 +57,169 @@
 }
 
 @layer components {
-  /* A plate seen from the side: flat top, curved bottom. Covers stand on it and stacks are made of it. */
-  .plate {
-    position: relative; /* Contains the sr-only text: inside the belt it would widen the page. */
-    border: 2px solid var(--color-ink);
-    border-radius: 3px 3px 50% 50% / 3px 3px 100% 100%;
-    background: var(--plate, var(--color-paper));
+  /* ---------- Plates ---------- */
+
+  .plate-art {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    stroke: var(--color-ink);
+    stroke-width: 2;
+
+    --color: var(--plate, var(--color-paper));
   }
 
-  /* A status that can be chosen shows its color on the rim; choosing it fills the plate. */
+  .plate-rim {
+    fill: var(--color);
+    transition: fill 250ms;
+  }
+
+  .plate-side {
+    fill: color-mix(in srgb, var(--color) 72%, var(--color-ink));
+    transition: fill 250ms;
+  }
+
+  .plate-well {
+    fill: var(--well, color-mix(in srgb, var(--color) 40%, var(--color-paper)));
+    transition: fill 250ms;
+  }
+
+  .plate-pattern {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color) 62%, var(--color-ink));
+    stroke-width: 3;
+    stroke-dasharray: 7 5; /* pathLength is 240: 20 marks, so moving it by 240 is one full turn. */
+    transition: stroke-dashoffset 900ms var(--ease-out);
+  }
+
+  /* On the ink of the belt an ink outline disappears and the side looks like loose stripes. */
+  .belt .plate-art {
+    stroke: color-mix(in srgb, var(--color) 35%, var(--color-ink));
+  }
+
+  .plate {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .plate-cover {
+    position: relative;
+    z-index: 1;
+    width: 74%;
+    aspect-ratio: 2 / 3;
+    margin: 0 auto -16%; /* Puts its base just behind the middle: the front is for the label. */
+    overflow: hidden;
+    /* The base follows the curve of the plate, so the cover looks placed in it. */
+    border-radius: 10px 10px 50% 50% / 10px 10px 4% 4%;
+    background: var(--color-paper);
+    transform-origin: 50% 100%;
+    transition: translate 250ms var(--ease-spring), rotate 250ms var(--ease-spring);
+    animation: plate-land 450ms var(--ease-spring);
+  }
+
+  .plate-label {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 17.5cqw;
+    display: flex;
+    justify-content: center;
+    gap: 0.4em;
+    color: var(--color-ink);
+    font-size: clamp(0.6875rem, 7.6cqw, 1.0625rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .plate-label .font-display {
+    font-weight: 400;
+  }
+
+  /* Choosing a status: the rim always shows its color, choosing it fills the whole plate. */
   .plate-option {
-    background: linear-gradient(var(--plate) 30%, var(--color-paper) 30%);
+    --well: var(--color-paper);
+
+    position: relative;
+    container-type: inline-size;
+    transition: translate 200ms var(--ease-spring);
   }
 
   .plate-option[aria-pressed="true"] {
-    background: var(--plate);
+    --well: var(--plate);
   }
+
+  .plate-option:active {
+    translate: 0 3px;
+  }
+
+  .plate-option-label {
+    position: absolute;
+    inset: 0 0 13%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    font-size: clamp(0.75rem, 8.5cqw, 1rem);
+    font-weight: 700;
+  }
+
+  .plate-option-label svg {
+    width: 1em;
+    animation: pop 350ms var(--ease-spring);
+  }
+
+  /* Only the first ones: every turning rim is repainted on each frame while the page loads. */
+  .plate-turning:is(li:nth-child(-n + 6) > *, .plate-loading) .plate-pattern {
+    animation: plate-turn 2.4s linear infinite;
+  }
+
+  /* The belt already has an entrance, and a placeholder has nothing to land. */
+  :is(.plate-turning, .belt-arrive) .plate-cover {
+    animation: none;
+  }
+
+  /* ---------- Stacks of plates ---------- */
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .stack-plates {
+    isolation: isolate;
+    display: flex;
+    flex-direction: column-reverse;
+    width: min(100%, 11rem);
+    margin: 0 auto -2%;
+  }
+
+  .stack-plates > span {
+    position: relative;
+    z-index: var(--index);
+    animation: stack-drop 420ms var(--ease-spring) backwards;
+    animation-delay: calc(var(--index) * 45ms);
+    transition: translate 250ms var(--ease-spring);
+  }
+
+  /* Percentages are relative to the width: every plate shows 8% of it above the one below. */
+  .stack-plates > span + span {
+    margin-bottom: -37%;
+  }
+
+  .stack-plates.is-empty {
+    --well: var(--color-paper);
+  }
+
+  .stack:enabled:active .stack-plates {
+    translate: 0 3px;
+  }
+
+  .stack-base {
+    background-color: var(--color-paper);
+    transition: background-color 200ms, color 200ms;
+  }
+
+  /* ---------- Controls ---------- */
 
   .field {
     width: 100%;
@@ -94,24 +244,25 @@
     gap: 0.5rem;
     border: 2px solid var(--color-ink);
     border-radius: 999px;
-    background-color: var(--color-paper);
+    /* On hover the color rises from the bottom. */
+    background: linear-gradient(var(--color-planning), var(--color-planning)) 0 100% / 100% 0 no-repeat var(--color-paper);
     padding: 0.375rem 1.125rem;
     font-weight: 700;
+    transition:
+      background-size 250ms var(--ease-out),
+      background-color 200ms,
+      color 200ms,
+      scale 200ms var(--ease-spring);
   }
 
-  .button:hover {
-    background-color: var(--color-planning);
+  .button:active:not([aria-disabled="true"]) {
+    scale: 0.94;
   }
 
   .button[aria-pressed="true"],
   .button-primary {
     background-color: var(--color-ink);
     color: var(--color-paper);
-  }
-
-  .button[aria-pressed="true"]:hover,
-  .button-primary:hover {
-    background-color: var(--color-belt-slat);
   }
 
   /* For the less common actions, so they do not compete with the main ones. */
@@ -138,6 +289,246 @@
     background-color: transparent;
     color: var(--color-muted);
   }
+
+  /* The turn is the app's name. Hover and keyboard focus get the same response. */
+  .plate-host:focus-visible .plate-pattern,
+  .plate-host:has(:focus-visible) .plate-pattern {
+    stroke-dashoffset: -36; /* Slow enough for the eye to follow the marks. */
+  }
+
+  .plate-host:focus-visible .plate-cover {
+    translate: 0 -5%;
+  }
+
+  .title-underline,
+  .nav-link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    transition: background-size 250ms var(--ease-out);
+  }
+
+  .nav-link {
+    background-size: 0 4px;
+  }
+
+  .nav-link.is-active {
+    background-size: 100% 4px;
+  }
+
+  .type-switch {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: fit-content;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--color-paper);
+  }
+
+  .type-switch::before {
+    content: "";
+    position: absolute;
+    inset: -1px 50% -1px -1px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--color-ink);
+    transition: translate 250ms var(--ease-out);
+  }
+
+  .type-switch:has([value="MANGA"]:checked)::before {
+    translate: 100%;
+  }
+
+  .type-switch label {
+    transition: color 200ms;
+  }
+
+  .type-switch label:has(:checked) {
+    color: var(--color-paper);
+  }
+
+  .filters-open {
+    animation: list-open 220ms var(--ease-out);
+  }
+
+  .pop {
+    animation: pop 350ms var(--ease-spring);
+  }
+
+  @media (hover: hover) {
+    .plate-host:hover .plate-pattern {
+      stroke-dashoffset: -36;
+    }
+
+    .plate-option:hover:not([aria-pressed="true"]) {
+      --well: color-mix(in srgb, var(--plate) 40%, var(--color-paper));
+    }
+
+    /* The lift promises a click, so only covers that lead somewhere have it. */
+    a.plate-host:hover .plate-cover,
+    .plate-host:has(.title-underline:hover) .plate-cover {
+      translate: 0 -5%;
+      rotate: -1.5deg;
+    }
+
+    .title-underline:hover,
+    .group:hover .title-underline {
+      background-size: 100% 2px;
+    }
+
+    .nav-link:hover {
+      background-size: 100% 4px;
+    }
+
+    .button:hover:not([aria-disabled="true"], [aria-pressed="true"]) {
+      background-size: 100% 100%;
+      color: var(--color-ink);
+    }
+
+    .stack:enabled:hover .stack-plates > span {
+      translate: 0 calc((var(--index) + 1) * -4px);
+    }
+
+    .stack:enabled:hover:not([aria-pressed="true"]) .stack-base {
+      background-color: var(--plate);
+    }
+  }
+
+  /* ---------- Selects ---------- */
+
+  .select {
+    font-family: var(--font-display);
+    font-size: 1rem; /* Under 16px iOS zooms the page when the field gets focus. */
+    cursor: pointer;
+  }
+
+  @supports (appearance: base-select) {
+    .select,
+    .select::picker(select) {
+      appearance: base-select;
+    }
+
+    .select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+      transition: background-color 200ms;
+    }
+
+    .select:open {
+      background-color: var(--color-planning);
+    }
+
+    @media (hover: hover) {
+      .select:hover:enabled {
+        background-color: var(--color-planning);
+      }
+    }
+
+    .select::picker-icon {
+      content: "";
+      flex-shrink: 0;
+      width: 0.6rem;
+      height: 0.6rem;
+      margin: -0.3rem 0.25rem 0 0.5rem;
+      border: solid currentColor;
+      border-width: 0 3px 3px 0;
+      rotate: 45deg;
+      transform-origin: 70% 70%;
+      transition: rotate 300ms var(--ease-spring);
+    }
+
+    .select:open::picker-icon {
+      rotate: 225deg;
+    }
+
+    .select::picker(select) {
+      min-width: anchor-size(width);
+      max-width: calc(100vw - 2rem);
+      max-height: min(30rem, 60vh);
+      margin-block: 0.5rem;
+      border: 2px solid var(--color-ink);
+      border-radius: 14px;
+      background: var(--color-paper);
+      padding: 0.5rem;
+      overflow-x: hidden;
+      scrollbar-color: var(--color-muted) transparent;
+      scrollbar-width: thin;
+      color: var(--color-ink);
+      opacity: 0;
+      translate: 0 -0.75rem;
+      scale: 1 0.9;
+      transform-origin: top;
+      /* Closing is faster than opening: the choice is already made. */
+      transition:
+        opacity 120ms,
+        translate 120ms,
+        scale 120ms,
+        display 120ms allow-discrete,
+        overlay 120ms allow-discrete;
+    }
+
+    .select:open::picker(select) {
+      display: grid;
+      grid-template-columns: repeat(min(var(--columns), var(--max-columns, 4)), minmax(max-content, 1fr));
+      align-content: start;
+      gap: 0.125rem;
+      opacity: 1;
+      translate: 0;
+      scale: 1;
+      transition-duration: 220ms;
+      transition-timing-function: var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.75rem;
+        scale: 1 0.9;
+      }
+    }
+
+    .select option {
+      min-height: 2.5rem;
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      transition: background-color 120ms, box-shadow 120ms;
+      animation: option-in 160ms var(--ease-out) backwards;
+      /* Capped: in a long list the last rows must not wait for the first ones. */
+      animation-delay: calc(min(sibling-index(), 8) * 10ms);
+    }
+
+    /* "Todos" and "Cualquiera" head the list on a row of their own. */
+    .select option[value=""] {
+      grid-column: 1 / -1;
+    }
+
+    .select option::checkmark {
+      display: none;
+    }
+
+    .select option:is(:hover, :focus-visible) {
+      background: var(--color-planning);
+      box-shadow: inset 5px 0 var(--color-ink);
+    }
+
+    .select option:focus-visible {
+      outline: 3px solid var(--color-ink);
+      outline-offset: -3px;
+    }
+
+    .select option:checked {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .select option:checked:focus-visible {
+      outline: 3px solid var(--color-planning);
+      outline-offset: -5px;
+    }
+  }
+
+  /* ---------- Belt ---------- */
 
   /* Conveyor belts in kaiten restaurants are made of overlapping crescent slats. */
   .belt {
@@ -171,10 +562,75 @@
   }
 }
 
+@keyframes plate-land {
+  from {
+    translate: 0 -14%;
+    rotate: 3deg;
+  }
+}
+
+@keyframes plate-turn {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+
+@keyframes stack-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3rem);
+  }
+}
+
+@keyframes list-open {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes option-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+/* Between pages. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (max-width: 359px) {
+  .select {
+    --max-columns: 3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* `*` does not reach these pseudo-elements. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .select::picker(select),
+  .select::picker-icon {
+    transition-duration: 0.01ms !important;
+  }
+
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

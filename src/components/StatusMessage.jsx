@@ -12,11 +12,6 @@ function errorMessage(error) {
 }
 
 export default function StatusMessage({ kind, error, onRetry, children }) {
-  if (kind === 'loading') {
-    /* As tall as the screen, so the footer does not jump when the content arrives. */
-    return <p className="min-h-svh py-8 text-lg font-bold">{children ?? 'Cargando…'}</p>
-  }
-
   if (kind === 'empty') {
     return <div className="max-w-prose text-lg">{children}</div>
   }

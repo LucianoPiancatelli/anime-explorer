@@ -6,7 +6,7 @@ import { AnnounceContext } from './announce.js'
 const REPO_URL = 'https://github.com/LucianoPiancatelli/anime-explorer'
 
 const navLinkClass = ({ isActive }) =>
-  `flex min-h-11 items-center gap-2 whitespace-nowrap border-b-4 px-1 pt-1 font-bold ${isActive ? 'border-ink' : 'border-transparent hover:border-paper'}`
+  `nav-link flex min-h-11 items-center gap-2 whitespace-nowrap px-1 font-bold ${isActive ? 'is-active' : ''}`
 
 export default function RootLayout() {
   const [message, setMessage] = useState('')
@@ -32,7 +32,7 @@ export default function RootLayout() {
       <div className="@container flex min-h-screen flex-col">
         <header>
           <nav aria-label="Principal" className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-            <Link to="/" className="group flex min-h-11 items-center gap-2 font-display text-2xl">
+            <Link viewTransition to="/" className="group flex min-h-11 items-center gap-2 font-display text-lg min-[360px]:text-2xl">
               <img
                 src="/favicon.svg"
                 alt=""
@@ -44,15 +44,15 @@ export default function RootLayout() {
             </Link>
             <ul className="flex gap-3 sm:gap-5">
               <li>
-                <NavLink to="/" end className={navLinkClass}>
+                <NavLink viewTransition to="/" end className={navLinkClass}>
                   Explorar
                 </NavLink>
               </li>
               <li>
-                <NavLink to="/mi-lista" className={navLinkClass}>
+                <NavLink viewTransition to="/mi-lista" className={navLinkClass}>
                   Mi lista
                   {savedCount > 0 && (
-                    <span className="min-w-7 rounded-full bg-ink px-2 py-0.5 text-center text-sm text-paper">
+                    <span key={savedCount} className="pop min-w-7 rounded-full bg-ink px-2 py-0.5 text-center text-sm text-paper">
                       {savedCount}
                       <span className="sr-only"> títulos</span>
                     </span>

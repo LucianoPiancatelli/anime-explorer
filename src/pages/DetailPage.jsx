@@ -37,7 +37,7 @@ function Detail({ id, routeType }) {
 
   useDocumentTitle(media && displayTitle(media.title))
 
-  if (status === 'loading') return <StatusMessage kind="loading" />
+  if (status === 'loading') return <DetailSkeleton />
 
   if (status === 'error') {
     return (
@@ -58,6 +58,19 @@ function Detail({ id, routeType }) {
   if (media.type.toLowerCase() !== routeType) return <Navigate replace to={mediaPath(media)} />
 
   return <MediaDetail media={media} />
+}
+
+/** An empty plate turning where the cover will land. As tall as the screen, so the footer does not jump. */
+function DetailSkeleton() {
+  return (
+    <div className="min-h-svh">
+      <div className="plate-turning plate-loading mx-auto w-60 md:mx-0 md:w-72">
+        <Plate>
+          <p className="flex h-full items-center justify-center font-bold text-muted">Cargando…</p>
+        </Plate>
+      </div>
+    </div>
+  )
 }
 
 function MediaDetail({ media }) {
@@ -106,8 +119,8 @@ function MediaDetail({ media }) {
   return (
     <article className="space-y-12">
       <div className="grid gap-x-12 gap-y-8 md:grid-cols-[18rem_1fr]">
-        <div className="mx-auto w-56 md:w-full">
-          <div className="mx-[8%] aspect-[2/3] bg-paper">
+        <div className="plate-host mx-auto w-60 md:w-full">
+          <Plate entry={entry} type={media.type}>
             {cover ? (
               <img
                 src={cover}
@@ -120,8 +133,7 @@ function MediaDetail({ media }) {
             ) : (
               <p className="flex h-full items-center justify-center text-muted">Sin portada</p>
             )}
-          </div>
-          <Plate entry={entry} type={media.type} />
+          </Plate>
         </div>
 
         <div className="space-y-8">

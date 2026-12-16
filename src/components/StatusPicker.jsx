@@ -1,5 +1,6 @@
 import { STATUSES, statusLabel } from '../lib/library.js'
 import { plateStyle } from '../lib/plateStyle.js'
+import PlateArt from './PlateArt.jsx'
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
@@ -22,14 +23,17 @@ export default function StatusPicker({ type, entry, onSave, onRemove }) {
               aria-pressed={isCurrent}
               onClick={() => onSave({ status, score })}
               style={plateStyle(status)}
-              className="plate plate-option flex h-14 items-center justify-center gap-1.5 pt-1 font-bold"
+              className="plate-option plate-host"
             >
+              <PlateArt />
+              <span className="plate-option-label">
               {isCurrent && (
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current stroke-4">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="fill-none stroke-current stroke-4">
                   <path d="M4 13l5 5L20 6" />
                 </svg>
               )}
               {statusLabel(status, type)}
+              </span>
             </button>
           )
         })}

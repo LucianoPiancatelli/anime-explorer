@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { STATUSES, statusLabel } from '../lib/library.js'
+import Select from './Select.jsx'
 
 const SCORES = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 
@@ -28,24 +29,24 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
         <label htmlFor={`${id}-status`} className="mb-1 block text-sm font-bold">
           Estado<span className="sr-only">{suffix}</span>
         </label>
-        <select id={`${id}-status`} value={entry.status} onChange={handleStatus} className="field">
+        <Select id={`${id}-status`} value={entry.status} onChange={handleStatus} className="font-sans font-bold">
           {STATUSES.map((status) => (
             <option key={status} value={status}>
               {statusLabel(status, type)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="flex-1">
         <label htmlFor={`${id}-score`} className="mb-1 block text-sm font-bold">
           Puntaje<span className="sr-only">{suffix}</span>
         </label>
-        <select
+        <Select
           id={`${id}-score`}
           value={entry.score ?? ''}
           onChange={handleScore}
-          className="field"
+          className="font-sans font-bold"
         >
           <option value="">Sin puntaje</option>
           {SCORES.map((score) => (
@@ -53,7 +54,7 @@ export default function LibraryControl({ type, entry, onSave, onRemove, titleFor
               {score}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <button type="button" onClick={onRemove} className="text-button self-start sm:self-auto">
