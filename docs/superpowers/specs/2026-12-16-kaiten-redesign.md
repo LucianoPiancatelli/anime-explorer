@@ -1,0 +1,39 @@
+# Diseño: Kaiten (rediseño del explorador)
+
+Fecha: 16/12/2026 · Rama: `feat/kaiten-redesign`
+
+## Intención
+
+Que el proyecto tenga identidad propia y no parezca una plantilla. Las funciones no cambian.
+
+*Kaiten* es "giro" en japonés y remite al *kaiten-zushi*, el sushi de cinta: los platos pasan, agarrás lo que querés y el color del plato significa algo. Eso es lo que hace la app: pasan títulos, elegís y les ponés un estado.
+
+## Qué se veía genérico
+
+- Dashboard oscuro por defecto, un acento ámbar y tipografía del sistema (Inter estaba declarada, pero no se cargaba).
+- Todos los títulos con la misma tarjeta redondeada y sin jerarquía.
+- Encabezado y título de página que decían lo mismo.
+- El estado y el puntaje, lo único propio de la app, eran dos selects grises.
+- En un celular de 375 px, la primera portada aparecía a los 560 px.
+
+## Enfoques
+
+| Opción | A favor | En contra |
+|---|---|---|
+| **Cinta y platos (elegida)** | Une el nombre, la navegación y el dato personal. | Sin platos visibles es un carrusel más. |
+| Revista en papel de color con faja | El estado va en una faja sobre la portada. | No tiene relación con el nombre. Con la lista vacía no se ve. |
+| Estante con lomos | Distinto en Mi lista. | Esconde las portadas; títulos verticales ilegibles en celular. |
+| Oscuro con color de cada portada | Poco trabajo. | Igual a cualquier plataforma de streaming; contraste impredecible. |
+
+## Reglas
+
+- **Plato:** siempre de perfil. La portada se apoya en él. Blanco si el título no está en la lista; de color si está, con el estado y el puntaje escritos. El color nunca va sin su palabra.
+- **Cinta:** tendencias sin filtros (12 títulos) y relacionados del detalle. Se mueve con scroll nativo y botones. Sin animación automática. Una búsqueda o un filtro muestran solo la grilla.
+- **Pilas:** Mi lista abre con una pila por estado, que también es el filtro. Se dibujan 10 platos como máximo y el número real va escrito. "Todos" y "Me gustaron" siguen como filtros aparte, porque cruzan estados.
+- **Tipografía:** Dela Gothic One (afiche japonés) en encabezados y números; Zen Kaku Gothic New en el resto. Los títulos de las tarjetas no usan la display. El japonés nativo usa la fuente del sistema.
+- **Sin** dibujos de comida, palabras de comida, texturas de papel ni japonés decorativo. El único japonés es el título original que manda la API.
+- **Idioma:** géneros traducidos. La sinopsis llega en inglés: se marca con `lang="en"` y se avisa.
+
+## Fuera de alcance
+
+- Agregar un título desde la cinta, sin entrar al detalle. Es una función nueva y la decide Luciano.
