@@ -92,7 +92,7 @@ La primera versión era un dashboard oscuro genérico. El rediseño sale del nom
 
 **El plato es un SVG en perspectiva y la portada se apoya adentro.** La primera versión era medio óvalo plano con un rectángulo encima y no parecían parte de lo mismo. Ahora la base de la portada sigue la curva del plato. El mismo dibujo se usa en las tarjetas, los botones de estado y las pilas.
 
-**Las animaciones responden a algo que hiciste.** Al pasar por un título, la portada se levanta y el plato gira, que es lo que significa *kaiten*. Al elegir un estado, la portada cae en el plato nuevo. Solo se mueven solos los platos vacíos mientras carga la página. Todo es CSS, sin librerías.
+**Las animaciones responden a algo que hiciste.** Al pasar por un título, la portada se levanta y el plato gira, que es lo que significa *kaiten*. Al elegir un estado, la portada cae en el plato nuevo. Solo se mueven solos la cinta de tendencias y los platos vacíos mientras carga la página. Todo es CSS, sin librerías.
 
 **El giro mueve las marcas del borde, no el plato.** Una elipse se ve igual en cualquier ángulo. Las marcas son un trazo punteado y la animación corre su `stroke-dashoffset`.
 
@@ -100,9 +100,13 @@ La primera versión era un dashboard oscuro genérico. El rediseño sale del nom
 
 **Movimiento reducido.** Si la persona lo pidió en su sistema, no hay animaciones ni demoras. Los desplegables y la transición entre páginas necesitan reglas propias, porque el selector `*` no los alcanza.
 
-**La cinta usa el scroll nativo.** Es una lista con `overflow-x` y `scroll-snap`: anda con el dedo, el trackpad y el teclado sin código de arrastre. Los botones solo llaman a `scrollBy`. No se mueve sola, porque una animación constante molesta para leer y elegir.
+**La cinta de tendencias gira siempre y no tiene fin.** Los 12 títulos se dibujan tres veces seguidas y ves la copia del medio. Antes de llegar a una punta, la posición salta una copia entera: la imagen es idéntica, así que el salto no se nota. La cuenta es una función pura con sus tests (`src/lib/loop.js`).
 
-**La cinta recuerda su posición.** `<ScrollRestoration />` solo restaura el scroll de la ventana. Guardo el de cada cinta en un `Map`, así Atrás te deja en la portada que habías tocado.
+**El loop mueve el scroll real, no un `transform`.** Así la misma cinta se puede mover con el dedo, el trackpad o el teclado. Avanza un píxel por cuadro a 60 Hz, porque el scroll va en píxeles enteros y otras velocidades se ven a los tirones.
+
+**Se puede frenar.** Se detiene con el mouse encima o con el foco adentro, y hay un botón de pausa, porque en un celular no existe el hover (WCAG 2.2.2). Con movimiento reducido arranca quieta. Las copias están ocultas para el lector de pantalla y el teclado: se recorren 12 títulos, no 36.
+
+**Las cintas recuerdan su posición.** `<ScrollRestoration />` solo restaura el scroll de la ventana. Guardo el de cada cinta en un `Map`, así Atrás te deja en la portada que habías tocado. La de relacionados no gira: suele tener pocos títulos y se mueve con botones.
 
 **Buscar o filtrar apaga la cinta.** Una cinta sirve para pasear. Si buscaste algo, querés comparar, y para eso es mejor la grilla.
 
