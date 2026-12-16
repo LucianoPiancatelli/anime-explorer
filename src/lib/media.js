@@ -10,7 +10,7 @@ export const FORMATS_BY_TYPE = {
     { value: 'MOVIE', label: 'Película' },
     { value: 'SPECIAL', label: 'Especial' },
     { value: 'OVA', label: 'OVA' },
-    { value: 'ONA', label: 'ONA' },
+    { value: 'ONA', label: 'Serie web' },
     { value: 'MUSIC', label: 'Video musical' },
   ],
   MANGA: [
@@ -18,6 +18,23 @@ export const FORMATS_BY_TYPE = {
     { value: 'NOVEL', label: 'Novela ligera' },
     { value: 'ONE_SHOT', label: 'One shot' },
   ],
+}
+
+// AniList only serves genres in English. Unknown ones are shown as they come.
+const GENRE_LABELS = {
+  Action: 'Acción',
+  Adventure: 'Aventura',
+  Comedy: 'Comedia',
+  Fantasy: 'Fantasía',
+  Horror: 'Terror',
+  'Mahou Shoujo': 'Chicas mágicas',
+  Music: 'Música',
+  Mystery: 'Misterio',
+  Psychological: 'Psicológico',
+  'Sci-Fi': 'Ciencia ficción',
+  'Slice of Life': 'Vida cotidiana',
+  Sports: 'Deportes',
+  Supernatural: 'Sobrenatural',
 }
 
 const RELATION_LABELS = {
@@ -48,6 +65,10 @@ export function displayTitle(title) {
 export function formatLabel(format) {
   const all = [...FORMATS_BY_TYPE.ANIME, ...FORMATS_BY_TYPE.MANGA]
   return all.find((option) => option.value === format)?.label ?? format ?? ''
+}
+
+export function genreLabel(genre) {
+  return GENRE_LABELS[genre] ?? genre
 }
 
 /** Plain text from AniList's description: tags out first, entities decoded last (in one pass). */

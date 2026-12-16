@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   displayTitle,
+  genreLabel,
   getAuthors,
   isAllowedMedia,
   mediaPath,
@@ -15,6 +16,14 @@ describe('displayTitle', () => {
     expect(displayTitle({ english: null, romaji: 'Sousou no Frieren' })).toBe('Sousou no Frieren')
     expect(displayTitle({ english: null, romaji: null })).toBe('')
     expect(displayTitle(null)).toBe('')
+  })
+})
+
+describe('genreLabel', () => {
+  test('translates known genres and keeps the rest as they come', () => {
+    expect(genreLabel('Slice of Life')).toBe('Vida cotidiana')
+    expect(genreLabel('Drama')).toBe('Drama')
+    expect(genreLabel('New Genre')).toBe('New Genre')
   })
 })
 
