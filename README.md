@@ -1,6 +1,8 @@
-# Explorador de anime y manga
+# Kaiten
 
-Buscador de anime y manga con catálogo personal. Buscás un título, mirás su detalle (sinopsis, autor, géneros y relacionados) y lo guardás en tu lista con estado y puntaje.
+Buscador de anime y manga con catálogo personal. *Kaiten* es "giro" en japonés, como en *kaiten-zushi*, el sushi de cinta: los títulos pasan, agarrás lo que querés y el color del plato dice en qué estado lo tenés.
+
+Buscás un título, mirás su detalle (sinopsis, autor, géneros y relacionados) y lo guardás en tu lista con estado y puntaje.
 
 - **Demo:** https://anime-explorer-lp.netlify.app
 - **Datos:** [AniList](https://anilist.co) (API GraphQL pública)
@@ -21,15 +23,15 @@ Como fan quiero dos cosas en un solo lugar:
 
 - **Explorar:**
   - Busca mientras escribís, con filtros por tipo, género, formato y año.
-  - Sin texto de búsqueda, muestra lo que está en tendencia.
+  - Sin búsqueda ni filtros, las tendencias pasan por una cinta y siguen en una grilla.
   - "Cargar más" suma páginas.
 - **Detalle:**
   - Portada, sinopsis, formato, año, episodios o capítulos, géneros, autor y relacionados.
-  - Desde ahí guardás el título en tu lista.
+  - Desde ahí guardás el título en tu lista: la portada queda apoyada en el plato de su estado.
 - **Mi lista:**
-  - Pestañas por estado (Planeado, Viendo/Leyendo, Completado, Dropeado) y "Me gustaron" (puntaje 8 o más).
+  - Una pila de platos por estado (Planeado, Viendo/Leyendo, Completado, Dropeado), que también es el filtro. Aparte, "Me gustaron" (puntaje 8 o más).
   - Filtro por anime o manga y edición en la misma lista.
-- **La URL guarda la búsqueda, los filtros, la página y la pestaña.** Podés compartir un enlace, recargar o volver con Atrás y quedás en el mismo lugar, con el mismo scroll.
+- **La URL guarda la búsqueda, los filtros, la página y el estado elegido en Mi lista.** Podés compartir un enlace, recargar o volver con Atrás y quedás en el mismo lugar, con el mismo scroll.
 
 ## Stack
 
@@ -62,7 +64,7 @@ Como fan quiero dos cosas en un solo lugar:
 
 **Cambios hechos en otras pestañas.** Mientras ninguna pantalla mira la lista, el store relee `localStorage` antes de usarla. Si no lo hiciera, guardar desde una copia vieja borraría lo que agregaste en otra pestaña.
 
-**En Mi lista, las filas no se mueven mientras editás.** Qué filas se ven y en qué orden queda fijo hasta que cambiás de pestaña o de tipo. Si no, cada flecha sobre el estado movía o escondía la fila y el foco se perdía. Para quitar un título hay que usar el botón: el estado ya no tiene la opción "Sin agregar", así que pasar por ahí con las flechas no borra nada.
+**En Mi lista, las filas no se mueven mientras editás.** Qué filas se ven y en qué orden queda fijo hasta que cambiás de filtro. Si no, cada flecha sobre el estado movía o escondía la fila y el foco se perdía. Para quitar un título hay que usar el botón: el estado ya no tiene la opción "Sin agregar", así que pasar por ahí con las flechas no borra nada.
 
 **"Me gustaron" se calcula a partir del puntaje.** No es un dato guardado aparte, así nunca puede contradecir al puntaje.
 
@@ -78,9 +80,29 @@ Como fan quiero dos cosas en un solo lugar:
 - Se navega todo con teclado, con foco visible.
 - Todos los campos tienen etiqueta.
 - Una región `aria-live` anuncia cuántos resultados hay, los errores y lo que guardás.
-- Si una edición saca un título de la pestaña actual, el foco pasa al título de la página en vez de perderse.
+- Si una edición saca un título del filtro actual, el foco pasa al título de la página en vez de perderse.
 - Se respeta `prefers-reduced-motion`.
-- Los colores están verificados en 6.4:1 o más.
+- Los colores están verificados: el texto tiene 5.5:1 o más.
+
+## Diseño
+
+La primera versión era un dashboard oscuro genérico. El rediseño sale del nombre ([especificación](docs/superpowers/specs/2026-12-16-kaiten-redesign.md)).
+
+**Un color por estado, siempre con su palabra.** Es lo que hace un restaurante de cinta con los platos. El color solo no alcanza para alguien que no los distingue, así que el estado va escrito. El texto sobre cada plato tiene un contraste de 6.7:1 o más.
+
+**La cinta usa el scroll nativo.** Es una lista con `overflow-x` y `scroll-snap`: anda con el dedo, el trackpad y el teclado sin código de arrastre. Los botones solo llaman a `scrollBy`. No se mueve sola, porque una animación constante molesta para leer y elegir.
+
+**La cinta recuerda su posición.** `<ScrollRestoration />` solo restaura el scroll de la ventana. Guardo el de cada cinta en un `Map`, así Atrás te deja en la portada que habías tocado.
+
+**Buscar o filtrar apaga la cinta.** Una cinta sirve para pasear. Si buscaste algo, querés comparar, y para eso es mejor la grilla.
+
+**Las pilas dibujan 10 platos como máximo.** El número real va escrito. Con 200 títulos completados, una pila a escala no entraría en la pantalla.
+
+**Botones y no radios para el estado.** Con radios, cada flecha del teclado ya guardaría un estado.
+
+**`cqw` y no `vw` para la cinta de borde a borde.** En Windows, `100vw` incluye la barra de scroll y la página se desplaza de costado.
+
+**Tipografías propias y livianas.** Dela Gothic One y Zen Kaku Gothic New, solo el juego latino (33 KB en total), servidas desde el proyecto. Los títulos en japonés usan la fuente del sistema, porque una fuente japonesa completa pesa varios MB.
 
 ## Lo que aprendí de la API
 
@@ -103,16 +125,25 @@ Eso le corresponde al proyecto 3 del portfolio, un tracker con Laravel y MySQL, 
 
 - Migrar la capa de datos a TanStack Query y comparar.
 - Exportar e importar la lista en JSON.
-- Identidad visual propia desde Figma (enlace pendiente).
+- Guardar un título desde la cinta, sin entrar al detalle.
 
 ## Lighthouse
 
-Medido el 4/12/2026 con Lighthouse 12 sobre la demo publicada.
+Medido el 4/12/2026 con Lighthouse 12 sobre la demo publicada, antes del rediseño.
 
 | Dispositivo | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
 |---|---|---|---|---|
 | Celular | 92 | 100 | 100 | 100 |
 | Escritorio | 96 | 100 | 100 | 100 |
+
+El rediseño todavía no está publicado. Medido en local el 16/12/2026, con las dos versiones en las mismas condiciones:
+
+| Explorar en celular | Rendimiento | Accesibilidad | Buenas prácticas | SEO | CLS |
+|---|---|---|---|---|---|
+| Antes | 89 | 100 | 100 | 100 | 0 |
+| Kaiten | 85 a 88 | 100 | 100 | 100 | 0 |
+
+En escritorio da 100 en las cuatro. En celular, el detalle da 90 y Mi lista 98. Explorar queda por debajo de la meta de 90: hay que volver a medirlo cuando esté publicado.
 
 La primera medición en celular dio 90, con un movimiento de diseño (CLS) de 0.143. Había dos causas:
 - El selector de géneros aparecía recién cuando llegaba la lista y empujaba los resultados hacia abajo.
@@ -136,4 +167,5 @@ No hace falta ninguna clave: la API de AniList es pública.
 ## Créditos
 
 - Los datos y las imágenes de los títulos vienen de [AniList](https://anilist.co). Las portadas pertenecen a sus respectivos dueños.
+- Tipografías: [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One) y [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New), con licencia SIL Open Font License 1.1.
 - El proyecto es de uso personal y no comercial, dentro de los términos de la API.

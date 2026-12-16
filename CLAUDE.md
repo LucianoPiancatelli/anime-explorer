@@ -1,4 +1,4 @@
-# Proyecto: explorador de anime y manga (portfolio de Luciano)
+# Proyecto: Kaiten, explorador de anime y manga (portfolio de Luciano)
 
 ## Contexto
 Proyecto 2 de 7 del portfolio de Luciano Piancatelli (Web Developer & Automation Specialist, Buenos Aires). El proyecto 1 fue la landing del taller mecánico (`D:\Dev\Taller`). El 3 es un tracker en Laravel + MySQL, que se diferencia de este con login, lista en cualquier dispositivo, estadísticas con SQL y juegos.
@@ -6,6 +6,7 @@ Proyecto 2 de 7 del portfolio de Luciano Piancatelli (Web Developer & Automation
 La app busca anime y manga en AniList, muestra el detalle de cada título y lleva un catálogo personal con estado y puntaje guardado en el navegador.
 
 - Diseño: `docs/superpowers/specs/2026-12-04-anime-explorer-design.md`
+- Rediseño (Kaiten): `docs/superpowers/specs/2026-12-16-kaiten-redesign.md`
 - Plan: `docs/superpowers/plans/2026-12-04-anime-explorer.md`
 
 ## Cómo trabajamos
@@ -41,7 +42,7 @@ Vite, React, JavaScript (sin TypeScript), Tailwind CSS v4 (`@tailwindcss/vite`),
   - Región `aria-live` (`useAnnounce`) para anunciar resultados y errores.
   - Se respeta `prefers-reduced-motion`.
   - Contraste de 4.5:1 o más.
-- **Colores y tipografías:** van solo como tokens `@theme` en `src/index.css`. La identidad visual final sale de Figma.
+- **Colores y tipografías:** van solo como tokens `@theme` en `src/index.css`. La identidad visual es la del rediseño Kaiten: cinta, platos y un color por estado, siempre con su palabra.
 - **Seguridad:** sin claves ni credenciales en el repositorio.
 
 ## Comandos
