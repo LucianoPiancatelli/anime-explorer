@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { MIN_QUERY_LENGTH, parseSearchParams, withKnownGenre } from '../api/search.js'
-import MediaBelt, { MediaBeltSkeleton } from '../components/MediaBelt.jsx'
+import { MediaBeltSkeleton, TrendingBelt } from '../components/MediaBelt.jsx'
 import MediaGrid, { MediaGridSkeleton } from '../components/MediaGrid.jsx'
 import SearchForm from '../components/SearchForm.jsx'
 import StatusLegend from '../components/StatusLegend.jsx'
@@ -107,7 +107,7 @@ export default function ExplorePage() {
         {items.length > 0 && !showsBelt && <MediaGrid items={items} eagerCount={EAGER_COUNT} />}
         {items.length > 0 && showsBelt && (
           <>
-            <MediaBelt
+            <TrendingBelt
               key={filters.type}
               id={`trending-${filters.type}`}
               heading={heading}

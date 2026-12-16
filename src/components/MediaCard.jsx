@@ -3,12 +3,12 @@ import { displayTitle, formatLabel, mediaPath } from '../lib/media.js'
 import Plate from './Plate.jsx'
 
 /** A cover on its plate. `note` replaces the format and year (relations use it). */
-export default function MediaCard({ media, libraryEntry, eager = false, onBelt = false, note }) {
+export default function MediaCard({ media, libraryEntry, eager = false, onBelt = false, note, tabIndex }) {
   const title = displayTitle(media.title)
   const details = note ?? [formatLabel(media.format), media.startDate?.year].filter(Boolean).join(', ')
 
   return (
-    <Link viewTransition to={mediaPath(media)} className="plate-host group block rounded-sm">
+    <Link viewTransition to={mediaPath(media)} tabIndex={tabIndex} className="plate-host group block rounded-sm">
       <Plate entry={libraryEntry} type={media.type}>
         {media.coverImage?.large ? (
           <img
