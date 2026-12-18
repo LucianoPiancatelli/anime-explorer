@@ -112,7 +112,7 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
             onChange={(event) => onFilterChange({ year: event.target.value ? Number(event.target.value) : null })}
             className={fieldClass}
           >
-            <option value="">Cualquiera</option>
+            <option value="">Todos</option>
             {years().map((year) => (
               <option key={year} value={year}>
                 {year}
