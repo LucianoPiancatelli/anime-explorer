@@ -27,6 +27,7 @@ Como fan quiero dos cosas en un solo lugar:
   - "Cargar más" suma páginas.
 - **Detalle:**
   - Portada, sinopsis, formato, año, episodios o capítulos, géneros, autor y relacionados.
+  - El tráiler se reproduce ahí mismo, cuando AniList tiene uno.
   - Desde ahí guardás el título en tu lista: la portada queda apoyada en el plato de su estado.
 - **Mi lista:**
   - Una pila de platos por estado (Planeado, Viendo/Leyendo, Completado, Dropeado), que también es el filtro. Aparte, "Me gustaron" (puntaje 8 o más).
@@ -75,6 +76,10 @@ Como fan quiero dos cosas en un solo lugar:
 **Filtro de contenido para adultos.** Es una demo pública, así que todas las consultas usan `isAdult: false` y excluyen el género Ecchi. Un título filtrado se ve como "no disponible", igual que uno que no existe.
 
 **La sinopsis como texto.** AniList la manda con etiquetas HTML. Las quito y la muestro como texto, sin `dangerouslySetInnerHTML`, para no inyectar HTML ajeno en la página.
+
+**El tráiler es una miniatura hasta que la tocás.** El reproductor de YouTube es pesado y la mayoría entra al detalle sin verlo. Por eso el `<iframe>` se crea recién con el clic, y el foco pasa al video. Uso `youtube-nocookie.com`, el modo de privacidad mejorada de YouTube.
+
+**El id del tráiler se valida.** Viene de una API ajena y termina en la dirección de un `<iframe>`, así que solo acepto letras, números, guiones y guiones bajos. Si no hay tráiler, o no es de YouTube, la sección no aparece.
 
 **Accesibilidad:**
 - Se navega todo con teclado, con foco visible.

@@ -98,6 +98,19 @@ export function relationLabel(relationType) {
   return RELATION_LABELS[relationType] ?? 'Relacionado'
 }
 
+/** What the page needs to play a trailer, or null when there is none that can be embedded. */
+export function getTrailer(media) {
+  const { id, site, thumbnail } = media?.trailer ?? {}
+  // The id ends up inside an iframe address: only the characters YouTube uses are accepted.
+  if (site !== 'youtube' || !/^[\w-]+$/.test(id ?? '')) return null
+
+  return {
+    embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&hl=es`,
+    watchUrl: `https://www.youtube.com/watch?v=${id}`,
+    thumbnail,
+  }
+}
+
 export function isAllowedMedia(media) {
   if (!media || media.isAdult) return false
   return !(media.genres ?? []).some((genre) => EXCLUDED_GENRES.includes(genre))

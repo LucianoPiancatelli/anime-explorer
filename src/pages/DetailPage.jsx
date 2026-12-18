@@ -4,6 +4,7 @@ import MediaBelt from '../components/MediaBelt.jsx'
 import Plate from '../components/Plate.jsx'
 import StatusMessage from '../components/StatusMessage.jsx'
 import StatusPicker from '../components/StatusPicker.jsx'
+import Trailer from '../components/Trailer.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useLibrary } from '../hooks/useLibrary.js'
 import { useMediaDetail } from '../hooks/useMediaDetail.js'
@@ -13,6 +14,7 @@ import {
   formatLabel,
   genreLabel,
   getAuthors,
+  getTrailer,
   isAllowedMedia,
   mediaPath,
   parseMediaId,
@@ -83,6 +85,7 @@ function MediaDetail({ media }) {
   const synopsis = stripTags(media.description)
   const paragraphs = synopsis ? synopsis.split(/\n\s*\n/) : []
   const authors = getAuthors(media)
+  const trailer = getTrailer(media)
   const relations = (media.relations?.edges ?? []).filter((edge) => isAllowedMedia(edge.node))
   const relationNotes = Object.fromEntries(
     relations.map(({ relationType, node }) => [
@@ -163,6 +166,8 @@ function MediaDetail({ media }) {
               ))}
             </dl>
           )}
+
+          {trailer && <Trailer trailer={trailer} title={title} />}
 
           <section aria-labelledby="synopsis-heading" className="max-w-prose">
             <h2 id="synopsis-heading" className="mb-2 text-xl font-bold">

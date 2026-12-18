@@ -3,6 +3,7 @@ import {
   displayTitle,
   genreLabel,
   getAuthors,
+  getTrailer,
   isAllowedMedia,
   mediaPath,
   parseMediaId,
@@ -93,6 +94,24 @@ describe('relationLabel', () => {
     expect(relationLabel('SEQUEL')).toBe('Secuela')
     expect(relationLabel('ADAPTATION')).toBe('Adaptación')
     expect(relationLabel('SOMETHING_NEW')).toBe('Relacionado')
+  })
+})
+
+describe('getTrailer', () => {
+  test('builds the player and watch addresses', () => {
+    expect(getTrailer({ trailer: { id: 'Iwr1a-EDp_4', site: 'youtube', thumbnail: 'thumb.jpg' } })).toEqual({
+      embedUrl: 'https://www.youtube-nocookie.com/embed/Iwr1a-EDp_4?autoplay=1&hl=es',
+      watchUrl: 'https://www.youtube.com/watch?v=Iwr1a-EDp_4',
+      thumbnail: 'thumb.jpg',
+    })
+  })
+
+  test('null without a trailer, from another site or with an unsafe id', () => {
+    expect(getTrailer({ trailer: null })).toBeNull()
+    expect(getTrailer({ trailer: { id: 'x8abc', site: 'dailymotion' } })).toBeNull()
+    expect(getTrailer({ trailer: { id: null, site: 'youtube' } })).toBeNull()
+    expect(getTrailer({ trailer: { id: 'abc?x=1', site: 'youtube' } })).toBeNull()
+    expect(getTrailer({ trailer: { id: '../evil', site: 'youtube' } })).toBeNull()
   })
 })
 

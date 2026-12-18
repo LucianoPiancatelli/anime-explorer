@@ -66,6 +66,11 @@ export const DETAIL_QUERY = `
         large
       }
       bannerImage
+      trailer {
+        id
+        site
+        thumbnail
+      }
       description(asHtml: false)
       startDate {
         year
