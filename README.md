@@ -4,7 +4,7 @@ Buscador de anime y manga con catálogo personal. *Kaiten* es "giro" en japonés
 
 Buscás un título, mirás su detalle (sinopsis, autor, géneros y relacionados) y lo guardás en tu lista con estado y puntaje.
 
-- **Demo:** https://anime-explorer-lp.netlify.app
+- **Demo:** https://kaiten-lp.netlify.app
 - **Datos:** [AniList](https://anilist.co) (API GraphQL pública)
 
 Proyecto 2 de mi portfolio. Lo que tiene que mostrar: frontend que consume una API, con búsqueda con debounce, cancelación de pedidos, filtros, estados de carga, vacío y error, y datos persistidos en el navegador.
