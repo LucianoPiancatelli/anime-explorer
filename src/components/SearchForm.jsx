@@ -100,7 +100,7 @@ export default function SearchForm({ text, onTextChange, filters, genres, onFilt
         <Filter
           id={`${id}-year`}
           label="Año"
-          emptyLabel="Cualquiera"
+          emptyLabel="Todos"
           value={filters.year}
           onChange={(value) => onFilterChange({ year: value && Number(value) })}
           columns={4}
