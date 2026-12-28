@@ -571,7 +571,7 @@
       animation-delay: calc(min(sibling-index(), 8) * 10ms);
     }
 
-    /* "Todos" and "Cualquiera" head the list on a row of their own. */
+    /* The "Todos" option heads the list on a row of its own. */
     .select option[value=""] {
       grid-column: 1 / -1;
     }
